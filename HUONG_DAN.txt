@@ -1,0 +1,47 @@
+HINH NEN NHIEU MAN - HUONG DAN NHANH
+====================================
+
+1. Giai nen ca thu muc ra mot cho co dinh (vd: D:\HinhNenNhieuMan).
+2. Bam dup CHAY.bat.
+   - Lan dau app tu tai Python portable (~11MB, can mang). Lan sau mo la chay luon.
+   - Cua so app hien ra (dung Microsoft Edge co san trong Windows).
+3. App tu nhan so man hinh, do phan giai, man nao doc/ngang, va co inch neu man hinh co bao.
+   Neu co inch sai thi go lai o "Co man (inch)".
+4. Keo cac man hinh trong so do cho giong ban that cua may.
+5. Bam vao 1 man hinh:
+   - Tick "Ghep voi man ..." de 2 man dung chung 1 hinh trai lien.
+   - Bo tick de man do co hinh rieng.
+   - Chon kieu dat anh: Lap day / Vua khit / Keo gian.
+   - Chinh phong to, dich ngang, dich doc rieng cho man do.
+6. Ben phai: tab "Anh tinh" va "Hinh nen dong". Bam "+ Them anh" / "+ Them video" de dua anh, video cua may vao thu vien.
+   Bam 1 hinh de dat cho man (hoac nhom man) dang chon.
+7. Bam "Ap dung hinh nen".
+8. Trinh chieu: chon man > tick "Trinh chieu" > bam cac anh trong tab "Anh tinh" (hoac video trong tab "Dong")
+   de them vao. Bam so tren anh de bo ra. Chon thoi gian doi (phut) roi "Ap dung hinh nen".
+   Moi anh nho can chinh rieng (phong to, dich) cho tung man: bam anh nao thi chinh anh do.
+   Trinh chieu anh tinh va trinh chieu hinh nen dong la 2 danh sach rieng, moi cai co thoi gian doi rieng.
+   Man dang dat anh tinh thi chieu danh sach anh, dang dat video thi chieu danh sach video.
+   Bam chuot phai icon o goc duoi phai: "Hinh tiep theo" / "Hinh truoc" de chuyen ngay.
+   Dang chay hinh nen dong (khong trinh chieu) thi 2 muc nay doi sang video khac trong thu vien.
+   Nut doi nhanh: app co them 2 icon vang < > o khay. Bam mui ten ^ canh chu ENG, keo 2 icon do
+   xuong thanh tac vu de luon hien. Bam 1 cai la doi hinh. Muon an: chuot phai icon > "An nut doi hinh nhanh".
+9. Nut "Phong to" tren so do man hinh: an thu vien de so do to hon khi can chinh.
+
+10. App chay nen voi icon o khay he thong (goc duoi ben phai, canh dong ho).
+   Bam trai: mo giao dien. Bam phai: menu (tat hinh dong, chay cung Windows, thoat).
+   Dong cua so giao dien thi app van chay nen. Muon tat han: menu > Thoat.
+11. Neu bat hinh nen dong ma khong thay video: bam phai icon > "Khong thay video? Doi cach hien".
+
+CAP NHAT BAN MOI: bam "Thoat han" trong app (hoac bam phai icon > Thoat), roi giai nen de len thu muc cu (chon Replace).
+Anh va cai dat trong thu muc data van giu nguyen.
+
+Hinh nen dong:
+- Ho tro .mp4, .webm, .gif. Video chay sau icon desktop, khong co tieng.
+- Muon hinh nen dong tu chay khi bat may: tick "Chay cung Windows".
+- "Tat hinh nen dong" de tat, giu lai hinh tinh.
+- App chay ngam khi co hinh nen dong (dong cua so app van chay). Mo lai CHAY.bat la thay giao dien.
+
+Ghi chu:
+- Nut "Ngang / Doc" se XOAY THAT man hinh tren Windows.
+- Anh va video them vao duoc luu trong thu muc data\library.
+- Neu co loi, gui file data\log.txt de sua.

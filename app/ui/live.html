@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HNNM-LIVE</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden;cursor:default}
+.m{position:absolute;overflow:hidden;background:#000}
+.m>img,.m>video{position:absolute;object-fit:fill;display:block}
+</style>
+<script src="/layout.js"></script>
+</head>
+<body>
+<script>
+var ver = null, vsKey = '', state = null, slideKey = null, wanted = null;
+function el(tag, css) { var e = document.createElement(tag); e.style.cssText = css; return e; }
+// Anh tinh va hinh dong co thoi gian doi rieng
+function idxFor(kind) {
+  var iv = Math.max(1, +(state && (kind === 'live' ? state.linterval : state.interval)) || 5) * 60000;
+  return Math.floor(Date.now() / iv) + (+(state && state.offset) || 0);
+}
+function slideIndex() { return idxFor('static') + '|' + idxFor('live'); }
+function slideOf(set, lib) { return idxFor(LAYOUT.mode(set, lib)); }
+function startVideo(v) {
+  v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+  v.setAttribute('loop', ''); v.setAttribute('muted', ''); v.disablePictureInPicture = true; v.setAttribute('disablepictureinpicture', '');
+  // Mot so may Edge khong tu lap lai: tu tua ve dau khi het
+  v.addEventListener('ended', function () { v.currentTime = 0; v.play().catch(function () {}); });
+  v._last = -1; v._stuck = 0;
+}
+function build() {
+  var st = state; if (!st) return;
+  st.slide = slideOf;
+  slideKey = slideIndex();
+  document.body.innerHTML = '';
+  var P = LAYOUT.place(st), vs = st.virtual;
+  st.monitors.forEach(function (m) {
+    var box = el('div', 'left:' + (m.left - vs.x) + 'px;top:' + (m.top - vs.y) + 'px;width:' + m.pw + 'px;height:' + m.ph + 'px');
+    box.className = 'm';
+    var p = P.out[m.id];
+    if (p && p.item) {
+      var isVid = p.item.kind === 'live' && !/\.(gif|webp)$/i.test(p.item.file);
+      var media = document.createElement(isVid ? 'video' : 'img');
+      media.style.cssText = 'left:' + p.px.x + 'px;top:' + p.px.y + 'px;width:' + p.px.w + 'px;height:' + p.px.h + 'px';
+      if (isVid) { startVideo(media); media.dataset.g = m.g; }
+      media.src = p.item.url;
+      box.appendChild(media);
+      if (isVid) media.play().catch(function () {});
+    }
+    document.body.appendChild(box);
+  });
+}
+function tick() {
+  fetch('/api/version').then(function (r) { return r.json(); }).then(function (v) {
+    var k = JSON.stringify(v.vs);
+    if (!v.w) {
+      // Cua so dang giau (khong dung hinh dong): bo video cho nhe may, lan sau hien la tai lai
+      if (wanted !== false) { document.body.innerHTML = ''; wanted = false; ver = null; }
+      return;
+    }
+    wanted = true;
+    if (v.v !== ver || k !== vsKey) {
+      ver = v.v; vsKey = k;
+      fetch('/api/state?applied=1').then(function (r) { return r.json(); }).then(function (st) { state = st; build(); });
+    } else if (state && slideIndex() !== slideKey) {
+      // Trinh chieu: chi ve lai khi co album
+      var hasSlide = Object.keys(state.groups || {}).some(function (g) { return state.groups[g].slide; });
+      if (hasSlide) build(); else slideKey = slideIndex();
+    }
+  }).catch(function () {});
+}
+// Giu video chay lien tuc va cac man ghep chung chay cung nhip
+setInterval(function () {
+  var lead = {};
+  document.querySelectorAll('video').forEach(function (v) {
+    if (v.paused || v.ended) { if (v.ended) v.currentTime = 0; v.play().catch(function () {}); }
+    if (v.currentTime === v._last && v.readyState < 3) {
+      if (++v._stuck >= 3) { v._stuck = 0; var t = v.src; v.src = ''; v.src = t; v.play().catch(function () {}); }
+    } else v._stuck = 0;
+    v._last = v.currentTime;
+    var g = v.dataset.g;
+    if (!lead[g]) { lead[g] = v; return; }
+    if (Math.abs(v.currentTime - lead[g].currentTime) > 0.15) v.currentTime = lead[g].currentTime;
+  });
+}, 2000);
+tick();
+setInterval(tick, 300);
+</script>
+</body>
+</html>

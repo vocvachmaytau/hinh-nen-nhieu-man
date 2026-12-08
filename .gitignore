@@ -1,0 +1,5 @@
+data/
+app/data/
+python/
+__pycache__/
+*.pyc

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hình Nền Nhiều Màn</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/bvp.css">
+<script src="/layout.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#262626;color:#f2f2f2;font-family:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column;gap:14px;padding:16px;overflow:hidden;user-select:none}
+button,input,select{font-family:inherit;font-size:14px;color:inherit}
+button{white-space:nowrap;cursor:pointer;border:none;background:#2a2a2a;color:#f2f2f2;height:34px;padding:0 14px;border-radius:17px;transition:filter .15s}
+button:hover{filter:brightness(1.12)}
+button.on{background:#f2f2f2;color:#0a0a0a}
+button.ghost{background:#2a2a2a}
+button:disabled{opacity:.5;cursor:wait}
+h1,h2{font-weight:500;margin:0;letter-spacing:-.02em}
+h1{font-size:20px;white-space:nowrap}
+h2{font-size:17px}
+.muted{color:#a6a6a6;font-size:13px}
+input[type=checkbox]{width:16px;height:16px;accent-color:#0a0a0a;margin:0}
+input[type=range]{width:100%;accent-color:#ff9f1c;margin:0}
+input[type=number],select{height:34px;border:none;background:#2a2a2a;padding:0 10px;border-radius:17px}
+/* thanh tren */
+header{flex:none;display:flex;gap:14px;height:84px}
+header .bar{flex:1;display:flex;gap:8px;padding:8px;background:#0a0a0a;border-radius:28px;min-width:0}
+header .brand{flex:1.7;background:#5bb8f5;color:#0a0a0a;border-radius:20px;padding:10px 18px;display:flex;align-items:center;gap:14px;min-width:0}
+header .brand .muted{color:#0a0a0a}
+header .count{flex:.8;background:#ff9f1c;color:#0a0a0a;border-radius:20px;padding:6px 16px;display:flex;align-items:center;gap:10px}
+header .count b{font-size:46px;font-weight:500;letter-spacing:-.04em;line-height:1}
+header .count span{font-size:13px;line-height:1.25}
+label.chk{flex:1;background:#1a1a1a;border-radius:20px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;line-height:1.25}
+label.chk input{display:none}
+label.chk .sw{width:54px;height:32px;border-radius:16px;background:#3a3a3a;position:relative;flex:none;transition:background .15s}
+label.chk .sw::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#0a0a0a;transition:left .15s}
+label.chk input:checked+.sw{background:#ffd400}
+label.chk input:checked+.sw::after{left:26px}
+.libsw{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 5px;border-radius:17px;background:#1a1a1a;cursor:pointer;font-size:13px;margin-right:auto;white-space:nowrap}
+.libsw input{display:none}
+.libsw .sw{width:40px;height:24px;border-radius:12px;background:#3a3a3a;position:relative;flex:none;transition:background .15s}
+.libsw .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#a6a6a6;transition:left .15s}
+.libsw input:checked+.sw{background:#ffd400}
+.libsw input:checked+.sw::after{left:19px;background:#0a0a0a}
+.libsw:has(input:checked){background:#ffd400;color:#0a0a0a}
+.libsw:has(input:checked) .sw{background:#0a0a0a}
+.libsw:has(input:checked) .sw::after{background:#ffd400}
+header .bar>button{flex:.6;height:auto;border-radius:20px;background:#d9d9d9;color:#0a0a0a;white-space:nowrap}
+header #liveOff{background:#ff3d1f}
+button.go{width:220px;flex:none;height:auto;background:#ffd400;color:#0a0a0a;border-radius:28px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:500;letter-spacing:-.02em;text-align:left;line-height:1.1}
+main{flex:1;display:flex;gap:14px;min-height:0}
+.left{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.card{background:#0a0a0a;border-radius:30px;padding:10px}
+.stagecard{flex:1;display:flex;flex-direction:column;gap:8px;min-height:380px}
+.stagecard>.row{padding:2px 6px}
+#wide{background:#2e6bff;color:#fff}
+body.wide aside{display:none}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#stage{position:relative;flex:1;min-height:280px;background:#161616;border-radius:22px;overflow:hidden}
+.mon{position:absolute;background:#000;overflow:hidden;cursor:grab;touch-action:none;border-radius:12px}
+.mon.drag{cursor:grabbing;opacity:.9}
+.mon .slot,.mon .over{position:absolute;inset:0;pointer-events:none}
+.mon .media{position:absolute;pointer-events:none;object-fit:fill}
+.mon .tag{position:absolute;left:7px;top:7px;display:flex;gap:5px;align-items:center;pointer-events:none}
+.mon .tag span:first-child{width:24px;height:24px;padding:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.mon .tag span,.mon .foot{background:#0a0a0a;color:#fff;padding:3px 9px;border-radius:12px;font-size:12px}
+.mon .tag b{font-weight:500;color:#0a0a0a;padding:3px 9px;border-radius:12px;font-size:12px}
+.mon .foot{position:absolute;left:7px;bottom:7px;pointer-events:none}
+.mon .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a6a6a6;font-size:13px}
+#legend{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px}
+#legend>div{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:16px;background:#1a1a1a;font-size:13px}
+#legend i{display:inline-block;width:14px;height:14px;border-radius:7px}
+/* 3 the duoi */
+#panel{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:none;padding:0;border-radius:0}
+#panel .col{display:flex;flex-direction:column;gap:8px;min-width:0;border-radius:28px;padding:16px 18px}
+#panel .col:nth-child(1){background:#e6e6e6;color:#0a0a0a}
+#panel .col:nth-child(2){background:#5bb8f5;color:#0a0a0a}
+#panel .col:nth-child(3){background:#0a0a0a;padding:10px}
+#panel .col:nth-child(1) .muted,#panel .col:nth-child(2) .muted{color:#2f2f2f}
+#panel .col:nth-child(1) h2{font-size:28px;letter-spacing:-.03em;line-height:1}
+#panel .col:nth-child(3) h2{padding:4px 8px 0}
+#panel .col:nth-child(3)>.muted{padding:0 8px;font-size:12px;line-height:1.4}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{flex:1;padding:0 6px}
+#panel .col:nth-child(1) .pills button{background:#cfcfcf;color:#0a0a0a}
+#panel .col:nth-child(1) .pills button.on{background:#0a0a0a;color:#fff}
+#panel #inch{width:84px;flex:none;background:#ff9f1c;color:#0a0a0a;font-size:18px;padding:0 6px 0 12px;font-weight:500;border-radius:17px}
+.seg{display:flex;gap:4px;background:#0a0a0a;border-radius:20px;padding:4px}
+.seg button{flex:1;height:30px;padding:0;border-radius:15px;background:transparent;color:#d9d9d9}
+.seg button.on{background:#f2f2f2;color:#0a0a0a}
+.seg4{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
+.seg4 button{height:30px}
+.join{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.45);cursor:pointer;font-size:14px}
+.join.slide{background:#0a0a0a;color:#f2f2f2}
+.join.slide.on{background:#ffd400;color:#0a0a0a}
+.join.slide input{accent-color:#0a0a0a}
+.cur{display:flex;gap:10px;align-items:center;background:#0a0a0a;color:#f2f2f2;padding:6px;border-radius:18px}
+.cur .muted{color:#a6a6a6 !important}
+.cur .th{width:54px;height:36px;flex:none;background:#000;overflow:hidden;border-radius:12px}
+.cur .th>*{width:100%;height:100%;object-fit:cover}
+.sl{display:flex;flex-direction:column;gap:4px;border-radius:20px;padding:8px 14px}
+.sl span{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
+.sl b{font-size:22px;font-weight:500 !important;letter-spacing:-.03em;line-height:1.1}
+.sl.zoom{background:#1a1a1a}
+.sl.ox{background:#ff3d1f;color:#0a0a0a}.sl.ox input{accent-color:#0a0a0a}
+.sl.oy{background:#2e6bff;color:#fff}.sl.oy input{accent-color:#fff}
+#reset{background:#d9d9d9;color:#0a0a0a;align-self:stretch !important}
+/* thu vien */
+aside{width:372px;flex:none;background:#0a0a0a;border-radius:30px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+aside>.row{padding:4px 2px 0 6px;flex-wrap:nowrap;gap:6px;align-items:center}
+aside>.row .pills button{padding:0 9px;font-size:13px}
+aside>.row .pills{gap:4px}
+aside>.row h2{white-space:nowrap;font-size:16px}
+.libsw{margin-left:2px;padding-right:10px;gap:6px}
+#add{background:#ff9f1c;color:#0a0a0a;font-weight:500}
+#addFolder{background:#2a2a2a}
+#libHint{padding:0 6px;font-size:12px}
+.tabs{display:flex;gap:4px;background:#1a1a1a;padding:4px;border-radius:21px}
+.tabs button{flex:1;background:transparent;color:#a6a6a6;padding:0 4px;white-space:nowrap;font-size:13px}
+.tabs button.on{background:#5bb8f5;color:#0a0a0a}
+#lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;min-height:0;align-content:start}
+.tile{position:relative;background:#1a1a1a;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 0 transparent}
+.tile.act{box-shadow:0 0 0 3px #ffd400 inset}
+.tile.act .th{margin:3px 3px 0;border-radius:17px 17px 0 0}
+.tile .th{height:96px;background:#000;overflow:hidden}
+.tile video,.cur video,.th video{pointer-events:none}
+.tile .th>*{width:100%;height:100%;object-fit:cover;display:block}
+.tile .nm{padding:7px 12px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.tile .nm span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .nm .muted{font-size:11px;flex:none}
+.tile .del{position:absolute;right:8px;top:8px;width:26px;height:26px;padding:0;background:#ff3d1f;color:#0a0a0a;display:none;border-radius:13px}
+.tile:hover .del{display:block}
+.tile .rl{position:absolute;left:8px;top:8px;background:#0a0a0a;padding:3px 9px;border-radius:11px;font-size:11px}
+.tile .pick{position:absolute;left:8px;bottom:42px;height:26px;padding:0 10px;background:#ffd400;color:#0a0a0a;border-radius:13px;font-weight:600;font-size:12px}
+.tile.unpicked{opacity:.5}
+.tile .bad.conv{background:#ffd400}
+.tile .bad{position:absolute;left:8px;right:8px;top:40px;background:#ff3d1f;color:#0a0a0a;padding:5px 10px;border-radius:12px;font-size:12px;font-weight:600;text-align:center}
+.albumbar{display:flex;flex-direction:column;gap:8px;background:#ffd400;color:#0a0a0a;border-radius:22px;padding:10px}
+.albumbar .muted{color:#2f2f2f}
+.albumbar.off{background:#2a2a2a;color:#f2f2f2}.albumbar.off .muted{color:#a6a6a6}.albumbar.off button{background:#3a3a3a;color:#f2f2f2}.albumbar.off button.on{background:#f2f2f2;color:#0a0a0a}
+.albumbar button{background:rgba(0,0,0,.12);color:#0a0a0a;height:30px;border-radius:15px}
+.albumbar button.on{background:#0a0a0a;color:#ffd400}
+.albumbar input[type=number]{background:#fff3b0;color:#0a0a0a;height:30px;border-radius:15px}
+.emptylib{grid-column:1/-1;color:#a6a6a6;padding:20px 6px;line-height:1.4}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#ffd400;color:#0a0a0a;padding:14px 24px;border-radius:24px;font-size:15px;font-weight:500;display:none;max-width:80%;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#busy{position:fixed;inset:0;background:rgba(10,10,10,.65);display:none;align-items:center;justify-content:center;font-size:20px;font-weight:500;z-index:8}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="9" height="7" rx="2"></rect><rect x="13" y="4" width="9" height="7" rx="2"></rect><rect x="7" y="14" width="10" height="7" rx="2"></rect></svg>
+      <div style="min-width:0"><h1>Hình Nền Nhiều Màn</h1><div class="muted">Đặt hình nền cho từng màn hình</div></div>
+    </div>
+    <div class="count"><b id="nMons">0</b><span>màn hình<br><span id="nGroups" style="font-size:13px">0 kiểu hình</span></span></div>
+    <label class="chk"><span>Chạy cùng<br>Windows</span><input type="checkbox" id="startup"><span class="sw"></span></label>
+    <button id="liveOff" style="display:none">Tắt hình<br>nền động</button>
+    <button id="quit">Thoát hẳn</button>
+  </div>
+  <button id="apply" class="go"><span>Áp dụng<br>hình nền</span><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button>
+</header>
+<main>
+  <section class="left">
+    <div class="card stagecard">
+      <div class="row" style="align-items:center"><h2>Bố cục màn hình</h2><span class="muted" style="flex:1">Kéo màn cho giống bàn thật · cùng màu viền là ghép chung hình</span><button id="wide">Phóng to</button></div>
+      <div id="stage"></div>
+      <div id="legend"></div>
+    </div>
+    <div class="card" id="panel"></div>
+  </section>
+  <aside>
+    <div class="row" style="align-items:center"><h2>Thư viện</h2><label class="libsw" id="libSlideWrap"><input type="checkbox" id="libSlide"><span class="sw"></span>Trình chiếu</label><div class="pills" style="flex:none"><button id="addFolder" class="ghost">+ Thư mục</button><button id="add">+ Ảnh</button></div></div>
+    <div class="tabs"><button id="tabStatic" class="on">Ảnh tĩnh</button><button id="tabLive">Động</button></div>
+    <div id="slideBar"></div>
+    <div class="muted" id="libHint"></div>
+    <div id="lib"></div>
+    <input type="file" id="file" multiple hidden>
+    <input type="file" id="folder" webkitdirectory multiple hidden>
+  </aside>
+</main>
+<div id="toast"></div>
+<div id="busy">Đang xử lý...</div>
+<script>
+var GC = ['#5bb8f5', '#ff9f1c', '#ff3d1f', '#ffd400', '#2e6bff', '#d9d9d9', '#a7f070', '#f2a7ff'];
+var LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var ORIENTS = ['Ngang', 'Dọc', 'Ngang (đã lật)', 'Dọc (đã lật)'];
+function curOrient(m) { return m.orient !== undefined && m.orient !== null ? m.orient : (m.ph > m.pw ? 1 : 0); }
+var FITS = [['cover', 'Lấp đầy'], ['contain', 'Vừa khít'], ['stretch', 'Kéo giãn']];
+var S = { monitors: [], groups: {}, library: [], align: {}, sel: null, tab: 'static', scale: 9, offX: 0, offY: 0, interval: 5, linterval: 5 };
+var drag = null, saveT = null;
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function gcolor(g) { return GC[LET.indexOf(g) % GC.length]; }
+function mon(id) { return S.monitors.filter(function (m) { return m.id === id; })[0]; }
+function byId(id) { return S.library.filter(function (i) { return i.id === id; })[0]; }
+function libMap() { var o = {}; S.library.forEach(function (i) { o[i.id] = i; }); return o; }
+function toast(t, ms) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, ms || 3500); }
+function busy(on, t) { $('busy').style.display = on ? 'flex' : 'none'; $('busy').textContent = t || 'Đang xử lý...'; }
+function api(path, body) {
+  return fetch(path, { method: body === undefined ? 'GET' : 'POST', body: body instanceof Blob ? body : JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+function isVideo(item) { return item && item.kind === 'live' && !/\.(gif|webp)$/i.test(item.file); }
+function mediaHtml(item, cls, style) {
+  if (!item) return '';
+  // Video trong app chi hien 1 khung hinh (khong tu chay) cho nhe may; re chuot vao the thu vien moi chay
+  if (isVideo(item)) return '<video class="' + cls + '" src="' + item.url + '#t=0.5" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nopictureinpicture" style="' + (style || '') + '"></video>';
+  return '<img class="' + cls + '" src="' + item.url + '"' + (cls === 'media' ? '' : ' loading="lazy"') + ' draggable="false" style="' + (style || '') + '">';
+}
+function tabKey() { return LAYOUT.listKey(S.tab); }
+function ivKey() { return S.tab === 'live' ? 'linterval' : 'interval'; }
+function grp(m) { return S.groups[m.g] = S.groups[m.g] || { fit: 'cover' }; }
+function curItem(m) { return LAYOUT.current(S.groups[m.g], libMap(), null); }
+// Can chinh rieng cua anh dang chon tren man m
+// Hinh chua chinh: mac dinh vua khung (100%, khong dich). Chi luu khi keo thanh chinh.
+function adjOf(item, m, create) {
+  var a = item && S.align[item.id], ma = a && a.mons && a.mons[m.id];
+  if (ma || !item || !create) return ma || { zoom: 100, ox: 0, oy: 0 };
+  a = S.align[item.id] = S.align[item.id] || {};
+  a.mons = a.mons || {};
+  return a.mons[m.id] = { zoom: 100, ox: 0, oy: 0 };
+}
+
+function load() {
+  return api('/api/state').then(function (st) {
+    S.monitors = st.monitors; S.groups = st.groups; S.library = st.library; S.virtual = st.virtual;
+    S.interval = st.interval || 5; S.linterval = st.linterval || 5; S.align = st.align || {};
+    if (!st.alignV) {
+      // Ban cu tu chep can chinh cua man vao moi hinh -> xoa cac muc chep do de hinh vua khung lai
+      Object.keys(S.align).forEach(function (id) {
+        var ms = S.align[id].mons || {};
+        Object.keys(ms).forEach(function (mid) {
+          var m = st.monitors.filter(function (x) { return x.id === mid; })[0], v = ms[mid];
+          if (!m || (v.zoom === (m.zoom || 100) && v.ox === (m.ox || 0) && v.oy === (m.oy || 0))) delete ms[mid];
+        });
+      });
+      st.monitors.forEach(function (m) { m.zoom = 100; m.ox = 0; m.oy = 0; });
+      S.alignV = 2; setTimeout(save, 500);
+    } else S.alignV = st.alignV;
+    $('startup').checked = st.startup;
+    $('liveOff').style.display = st.liveWanted ? '' : 'none';
+    if (!S.sel || !mon(S.sel)) S.sel = (st.monitors[0] || {}).id;
+    if (!S._tabSet && mon(S.sel)) { S._tabSet = 1; S.tab = LAYOUT.mode(grp(mon(S.sel)), libMap()); }
+    fitScale(); renderAll(); fillRatios();
+  });
+}
+function cfgBody() {
+  var ms = {};
+  S.monitors.forEach(function (m) { ms[m.id] = { inch: m.inch, x: m.x, y: m.y, g: m.g, zoom: m.zoom, ox: m.ox, oy: m.oy }; });
+  var used = {}; S.monitors.forEach(function (m) { used[m.g] = 1; });
+  var gs = {}; Object.keys(S.groups).forEach(function (g) { if (used[g]) gs[g] = S.groups[g]; });
+  var ids = libMap(), al = {};
+  Object.keys(S.align).forEach(function (k) { if (ids[k]) al[k] = S.align[k]; });
+  return { monitors: ms, groups: gs, interval: S.interval, linterval: S.linterval, align: al, alignV: S.alignV || 2 };
+}
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(function () { api('/api/config', cfgBody()); }, 300);
+}
+// Thu phat that tung video: may nay co giai ma duoc khong
+var PLAY = {};
+function checkPlay(it) {
+  if (!isVideo(it) || it.conv || PLAY[it.url] !== undefined) return;
+  PLAY[it.url] = null;
+  var v = document.createElement('video'), done = false;
+  v.muted = true; v.preload = 'auto';
+  function fin(ok, why) {
+    if (done) return; done = true;
+    PLAY[it.url] = ok ? true : (why || 'lỗi');
+    v.removeAttribute('src'); v.load();
+    if (!ok) renderLib();
+  }
+  v.oncanplay = function () { fin(v.videoWidth > 0, 'chỉ có tiếng, không có hình'); };
+  v.onerror = function () { var c = v.error && v.error.code; fin(false, c === 4 ? 'Edge không giải mã được' : c === 2 ? 'lỗi đọc file' : 'file hỏng'); };
+  setTimeout(function () { fin(v.readyState >= 2 && v.videoWidth > 0, 'tải quá lâu (file quá nặng?)'); }, 15000);
+  v.src = it.url;
+}
+function convText(c) {
+  return c.state === 'tai' ? 'Đang tải bộ chuyển video ' + c.pct + '%' : c.state === 'chuyen' ? 'Đang chuyển sang H.264 ' + c.pct + '%' :
+    c.state === 'loi' ? 'Chuyển lỗi · bấm để thử lại' : 'Chờ chuyển sang H.264';
+}
+// Dang chuyen video: cap nhat tien do
+setInterval(function () {
+  if (!S.library.some(function (i) { return i.conv && i.conv.state !== 'loi'; })) return;
+  api('/api/state').then(function (st) {
+    var fresh = {}; st.library.forEach(function (i) { fresh[i.id] = i; });
+    var structural = false;
+    S.library.forEach(function (it) {
+      var f = fresh[it.id]; if (!f) { structural = true; return; }
+      if (f.url !== it.url) structural = true;
+      it.conv = f.conv; it.codec = f.codec; it.playable = f.playable;
+      var badge = document.querySelector('.tile[data-id="' + it.id + '"] .bad.conv');
+      if (badge && it.conv) badge.textContent = convText(it.conv);
+    });
+    if (structural) { S.library = st.library; fillRatios(); renderAll(); }
+  });
+}, 2000);
+function badText(x) {
+  var why = PLAY[x.url];
+  return 'Video "' + x.name + '" không chạy được' + (x.codec && x.codec !== '?' ? ' (chuẩn nén ' + x.codec + ')' : '') + ': ' + why + '. ' +
+    (x.note || '') + ' Cách chắc chắn nhất: đổi video sang MP4 H.264 (vd bằng HandBrake, chọn Video Codec H.264) rồi thêm lại.';
+}
+function fillRatios() {
+  S.library.forEach(checkPlay);
+  S.library.forEach(function (it) {
+    if (it.ratio || !it.url) return;
+    probe(it.url, isVideo(it)).then(function (r) {
+      if (!r) return;
+      it.ratio = r; api('/api/meta', { id: it.id, ratio: r }); renderAll();
+    });
+  });
+}
+function probe(url, video) {
+  return new Promise(function (res) {
+    if (video) {
+      var v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+      v.onloadedmetadata = function () { res(v.videoWidth / v.videoHeight || null); };
+      v.onerror = function () { res(null); }; v.src = url;
+    } else {
+      var i = new Image(); i.onload = function () { res(i.naturalWidth / i.naturalHeight || null); };
+      i.onerror = function () { res(null); }; i.src = url;
+    }
+  });
+}
+
+// ---------- So do man hinh ----------
+function fitScale() {
+  var st = $('stage'), W = st.clientWidth || 800, H = st.clientHeight || 270;
+  var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  S.monitors.forEach(function (m) {
+    var d = LAYOUT.dims(m);
+    minX = Math.min(minX, m.x); minY = Math.min(minY, m.y);
+    maxX = Math.max(maxX, m.x + d.w); maxY = Math.max(maxY, m.y + d.h);
+  });
+  if (!isFinite(minX)) return;
+  var bw = maxX - minX, bh = maxY - minY;
+  S.scale = Math.min((W - 60) / bw, (H - 40) / bh, 40);
+  S.offX = (W - bw * S.scale) / 2 - minX * S.scale;
+  S.offY = (H - bh * S.scale) / 2 - minY * S.scale;
+}
+var STAGE = {};
+function renderStage() {
+  // Chi cap nhat vi tri/kich thuoc, khong tao lai anh/video moi lan keo -> muot hon
+  var P = LAYOUT.place(S), sc = S.scale, st = $('stage'), alive = {};
+  S.monitors.forEach(function (m) {
+    var d = P.D[m.id], p = P.out[m.id], on = m.id === S.sel, c = gcolor(m.g);
+    alive[m.id] = 1;
+    var el = STAGE[m.id];
+    if (!el || !el.isConnected) {
+      el = STAGE[m.id] = document.createElement('div');
+      el.dataset.id = m.id;
+      el.innerHTML = '<div class="slot"></div><div class="over"></div>';
+      st.appendChild(el);
+    }
+    el.className = 'mon' + (drag && drag.id === m.id ? ' drag' : '');
+    el.style.cssText = 'left:' + (S.offX + m.x * sc) + 'px;top:' + (S.offY + m.y * sc) + 'px;width:' + (d.w * sc) + 'px;height:' + (d.h * sc) + 'px;' +
+      'box-shadow:0 0 0 ' + (on ? 4 : 2) + 'px ' + c + (on ? ',0 0 0 7px #161616,0 0 0 9px ' + c : '');
+    var slot = el.firstChild, url = p.item ? p.item.url : '';
+    if (el._url !== url) {
+      el._url = url;
+      slot.innerHTML = p.item ? mediaHtml(p.item, 'media', '') : '<div class="empty">Chưa chọn ảnh</div>';
+    }
+    var media = slot.firstChild;
+    if (p.item && media) media.style.cssText = 'left:' + p.inch.x * sc + 'px;top:' + p.inch.y * sc + 'px;width:' + p.inch.w * sc + 'px;height:' + p.inch.h * sc + 'px';
+    var over = '<div class="tag"><span>' + m.num + '</span><b style="background:' + c + '">' + (p.n > 1 ? 'Ghép ' + p.ids.join('+') : 'Riêng') + '</b>' +
+      (p.list.length ? '<span>Trình chiếu ' + (p.list.indexOf(p.item && p.item.id) + 1) + '/' + p.list.length + '</span>' : '') + '</div>' +
+      '<div class="foot">' + m.inch + '″ · ' + ORIENTS[curOrient(m)].toLowerCase() + '</div>';
+    if (el.lastChild._h !== over) { el.lastChild._h = over; el.lastChild.innerHTML = over; }
+  });
+  Object.keys(STAGE).forEach(function (id) { if (!alive[id]) { STAGE[id].remove(); delete STAGE[id]; } });
+  var seen = {}, lg = '';
+  S.monitors.forEach(function (m) {
+    if (seen[m.g]) return; seen[m.g] = 1;
+    var p = P.out[m.id];
+    lg += '<div><i style="background:' + gcolor(m.g) + '"></i>Màn ' + p.ids.join(' + ') + ': ' +
+      (p.list.length ? 'Trình chiếu ' + p.list.length + (p.item && p.item.kind === 'live' ? ' video' : ' ảnh') : esc(p.item ? p.item.name : 'chưa chọn ảnh')) + (p.n > 1 ? ' (trải liền)' : ' (hình riêng)') + '</div>';
+  });
+  if ($('legend')._h !== lg) { $('legend')._h = lg; $('legend').innerHTML = lg; }
+}
+$('stage').addEventListener('pointerdown', function (e) {
+  var el = e.target.closest('.mon'); if (!el) return;
+  var m = mon(el.dataset.id);
+  drag = { id: m.id, sx: e.clientX, sy: e.clientY, mx: m.x, my: m.y, moved: false };
+  if (S.sel !== m.id) { S.sel = m.id; renderPanel(); renderLib(); }
+  el.setPointerCapture(e.pointerId);
+  renderStage();
+});
+window.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  var m = mon(drag.id), d = LAYOUT.dims(m);
+  var x = drag.mx + (e.clientX - drag.sx) / S.scale, y = drag.my + (e.clientY - drag.sy) / S.scale;
+  if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 3) drag.moved = true;
+  var bx = null, by = null, th = 0.7;
+  S.monitors.forEach(function (o) {
+    if (o.id === m.id) return;
+    var od = LAYOUT.dims(o);
+    [o.x + od.w, o.x - d.w, o.x, o.x + od.w - d.w].forEach(function (c) { if (Math.abs(c - x) < th && (bx === null || Math.abs(c - x) < Math.abs(bx - x))) bx = c; });
+    [o.y, o.y + od.h - d.h, o.y + (od.h - d.h) / 2, o.y + od.h, o.y - d.h].forEach(function (c) { if (Math.abs(c - y) < th && (by === null || Math.abs(c - y) < Math.abs(by - y))) by = c; });
+  });
+  m.x = bx !== null ? bx : x; m.y = by !== null ? by : y;
+  renderStage();
+});
+window.addEventListener('pointerup', function () {
+  if (!drag) return;
+  var moved = drag.moved; drag = null;
+  if (moved) {
+    var mx = Infinity, my = Infinity;
+    S.monitors.forEach(function (m) { mx = Math.min(mx, m.x); my = Math.min(my, m.y); });
+    S.monitors.forEach(function (m) { m.x = +(m.x - mx + 1).toFixed(2); m.y = +(m.y - my + 1).toFixed(2); });
+    fitScale(); save();
+  }
+  renderStage();
+});
+window.addEventListener('resize', function () { fitScale(); renderStage(); });
+
+// ---------- Bang chinh ----------
+function renderPanel() {
+  var m = mon(S.sel); if (!m) { $('panel').innerHTML = '<div class="muted">Không thấy màn hình nào.</div>'; return; }
+  var P = LAYOUT.place(S), p = P.out[m.id], d = P.D[m.id], set = grp(m), it = p.item, a = adjOf(it, m);
+  var portrait = m.ph > m.pw;
+  var joins = S.monitors.filter(function (o) { return o.id !== m.id; }).map(function (o) {
+    return '<label class="join"><input type="checkbox" data-join="' + esc(o.id) + '"' + (o.g === m.g ? ' checked' : '') + '> Ghép với màn ' + o.num + '<span class="muted" style="margin-left:auto">' + o.inch + '″</span></label>';
+  }).join('') || '<div class="muted">Chỉ có 1 màn hình.</div>';
+  var fit = p.fit || 'cover';
+  var fits = FITS.map(function (f) { return '<button data-fit="' + f[0] + '" class="' + (fit === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('');
+  var curKind = it ? (it.kind === 'live' ? 'Hình nền động' : 'Ảnh tĩnh') + (p.list.length ? ' · hình ' + (p.list.indexOf(it.id) + 1) + '/' + p.list.length + ' trong trình chiếu' : '') : 'Bấm một ảnh trong thư viện';
+  $('panel').innerHTML =
+    '<div class="col"><h2>Màn hình ' + m.num + (m.primary ? ' (chính)' : '') + '</h2>' +
+    '<div class="muted">' + esc(m.name) + ' · ' + m.pw + '×' + m.ph + '</div>' +
+    '<div class="muted">Cỡ màn</div>' +
+    '<div class="pills" style="align-items:center"><input type="number" id="inch" min="10" max="110" step="0.5" value="' + m.inch + '" title="Sửa nếu Windows báo sai" style="flex:none"><span class="muted">inch · ' + (m.detInch ? 'tự nhận từ Windows' + (Math.abs(m.inch - m.detInch) > 0.01 ? ' (' + m.detInch + '″, đã sửa tay)' : '') : 'Windows không báo, nhập tay') + '</span></div>' +
+    '<div class="muted">Hướng màn (xoay thật trên Windows)</div>' +
+    '<div class="seg seg4">' + ORIENTS.map(function (n, i) { return '<button data-rot="' + i + '" class="' + (curOrient(m) === i ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
+    '<div class="muted">Kích thước thật khoảng ' + Math.round(d.w * 2.54) + ' × ' + Math.round(d.h * 2.54) + ' cm</div></div>' +
+    '<div class="col"><h2>Hình nền</h2>' + joins +
+    '<div class="cur"><div class="th">' + mediaHtml(it, '', '') + '</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it ? it.name : 'Chưa chọn ảnh') + '</div><div class="muted">' + curKind + '</div></div></div></div>' +
+    '<div class="col"><h2>Căn chỉnh hình này</h2>' +
+    '<div class="seg">' + fits + '</div>' +
+    slider('zoom', 'Phóng to', 50, 300, a.zoom, '%') + slider('ox', 'Dịch ngang', -100, 100, a.ox, '') + slider('oy', 'Dịch dọc', -100, 100, a.oy, '') +
+    '<div class="muted">Mỗi hình nhớ căn chỉnh riêng cho từng màn. Khi trình chiếu, hình nào cũng hiện đúng như đã chỉnh.</div>' +
+    '<button id="reset">Đặt lại hình này</button></div>';
+}
+function slider(k, label, min, max, v, unit) {
+  return '<label class="sl ' + k + '"><span>' + label + '<b id="v_' + k + '">' + v + unit + '</b></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" value="' + v + '"></label>';
+}
+$('panel').addEventListener('input', function (e) {
+  var k = e.target.dataset.k; if (!k) return;
+  var m = mon(S.sel), it = curItem(m); if (!it) return;
+  adjOf(it, m, true)[k] = +e.target.value;
+  $('v_' + k).textContent = e.target.value + (k === 'zoom' ? '%' : '');
+  renderStage(); save();
+});
+function setSlide(m, on) {
+  var set = grp(m);
+  set.slide = on;
+  if (set.slide && set.wp) { var k = LAYOUT.listKey(LAYOUT.mode(set, libMap())); set[k] = set[k] || []; if (set[k].indexOf(set.wp) < 0) set[k].unshift(set.wp); }
+  save(); renderAll();
+  if (set.slide) toast('Bấm ảnh trong tab Ảnh tĩnh để trình chiếu ảnh, hoặc bấm video trong tab Động để trình chiếu hình nền động. Hai danh sách riêng nhau.', 6000);
+}
+$('libSlide').onchange = function () { var m = mon(S.sel); if (m) setSlide(m, this.checked); };
+$('panel').addEventListener('change', function (e) {
+  var m = mon(S.sel), t = e.target;
+  if (t.id === 'inch') {
+    var v = +t.value; if (v >= 10 && v <= 110) { m.inch = v; fitScale(); save(); renderAll(); }
+  } else if (t.id === 'slideOn') {
+    setSlide(m, t.checked);
+  } else if (t.dataset.join) {
+    var o = mon(t.dataset.join);
+    if (t.checked) o.g = m.g;
+    else {
+      var used = {}; S.monitors.forEach(function (x) { used[x.g] = 1; });
+      var free = LET.split('').filter(function (l) { return !used[l]; })[0];
+      S.groups[free] = JSON.parse(JSON.stringify(S.groups[m.g] || {}));
+      o.g = free;
+    }
+    save(); renderAll();
+  }
+});
+$('panel').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var m = mon(S.sel), it = curItem(m);
+  if (b.dataset.inch) { m.inch = +b.dataset.inch; fitScale(); save(); renderAll(); }
+  else if (b.dataset.fit) {
+    if (it) { S.align[it.id] = S.align[it.id] || {}; S.align[it.id].fit = b.dataset.fit; }
+    save(); renderAll();
+  }
+  else if (b.id === 'reset') {
+    if (it && S.align[it.id]) { delete S.align[it.id].fit; if (S.align[it.id].mons) delete S.align[it.id].mons[m.id]; }
+    m.zoom = 100; m.ox = 0; m.oy = 0; save(); renderAll();
+  }
+  else if (b.dataset.rot !== undefined) {
+    var want = +b.dataset.rot;
+    if (want === curOrient(m)) return;
+    if (!confirm('Màn hình ' + m.num + ' sẽ được xoay sang "' + ORIENTS[want] + '" thật trên Windows. Tiếp tục?')) return;
+    busy(true, 'Đang xoay màn hình...');
+    save();
+    setTimeout(function () {
+      api('/api/rotate', { id: m.id, orient: want }).then(function (r) {
+        if (r.error) toast(r.error);
+        return load();
+      }).finally(function () { busy(false); });
+    }, 400);
+  }
+});
+
+// ---------- Thu vien ----------
+function renderLib() {
+  var m = mon(S.sel), set = m ? grp(m) : {}, it = m ? curItem(m) : null, cur = it ? it.id : null;
+  var list = set.slide ? (set[tabKey()] || []) : [], tabOn = m && LAYOUT.mode(set, libMap()) === S.tab;
+  var ns = S.library.filter(function (i) { return i.kind === 'static'; }).length;
+  var nl = S.library.filter(function (i) { return i.kind === 'live'; }).length;
+  $('libSlide').checked = !!set.slide;
+  $('tabStatic').textContent = 'Ảnh tĩnh (' + ns + ')';
+  $('tabLive').textContent = 'Hình nền động (' + nl + ')';
+  $('tabStatic').className = S.tab === 'static' ? 'on' : '';
+  $('tabLive').className = S.tab === 'live' ? 'on' : '';
+  $('add').textContent = S.tab === 'live' ? '+ Video' : '+ Ảnh';
+  $('addFolder').style.display = S.tab === 'live' ? 'none' : '';
+  if (set.slide) {
+    var ivv = S[ivKey()];
+    $('slideBar').innerHTML = '<div class="albumbar' + (tabOn ? '' : ' off') + '"><div><b style="font-weight:600">Trình chiếu ' + (S.tab === 'live' ? 'hình nền động' : 'ảnh tĩnh') + '</b> · màn ' + (m ? LAYOUT.place(S).out[m.id].ids.join(' + ') : '') + ' · ' + list.length + (S.tab === 'live' ? ' video' : ' ảnh') + '</div>' +
+      '<div class="muted">' + (tabOn ? 'Đang chạy. Bấm hình để thêm, bấm số để bỏ.' : 'Chưa dùng. Bấm 1 ' + (S.tab === 'live' ? 'video' : 'ảnh') + ' bên dưới để chuyển màn này sang trình chiếu ' + (S.tab === 'live' ? 'hình nền động' : 'ảnh tĩnh') + '.') + '</div>' +
+      '<div class="pills"><span class="muted" style="align-self:center">Đổi sau</span><input type="number" id="interval" min="1" max="1440" value="' + ivv + '" style="width:64px;flex:none">' +
+      [1, 5, 15, 30, 60].map(function (v) { return '<button data-iv="' + v + '" class="' + (ivv === v ? 'on' : '') + '">' + (v < 60 ? v + 'p' : '1h') + '</button>'; }).join('') + '</div>' +
+      '<div class="pills"><button id="slAll" class="ghost">Chọn hết tab này</button><button id="slNone" class="ghost">Bỏ hết</button></div></div>';
+  } else $('slideBar').innerHTML = '';
+  var p = m ? LAYOUT.place(S).out[m.id] : null;
+  $('libHint').textContent = m ? (set.slide ? 'Bấm hình để thêm vào trình chiếu và căn chỉnh cho nó' : 'Bấm để đặt cho ' + (p.n > 1 ? 'màn ' + p.ids.join(' + ') + ' (đang ghép)' : 'màn ' + m.num)) : '';
+  var items = S.library.filter(function (i) { return i.kind === S.tab; });
+  $('lib').innerHTML = items.length ? items.map(function (x) {
+    var r = x.ratio ? (x.ratio >= 1 ? x.ratio.toFixed(2) + ':1' : '1:' + (1 / x.ratio).toFixed(2)) : '';
+    var no = list.indexOf(x.id);
+    return '<div class="tile' + (x.id === cur ? ' act' : '') + (set.slide && no < 0 ? ' unpicked' : '') + '" data-id="' + x.id + '" title="' + esc(x.name) + '"><div class="th">' + mediaHtml(x, '', '') + '</div>' +
+      (r ? '<span class="rl">' + r + '</span>' : '') +
+      (x.conv ? '<span class="bad conv">' + convText(x.conv) + '</span>' :
+        typeof PLAY[x.url] === 'string' ? '<span class="bad" title="' + esc(badText(x)) + '">Không chạy được' + (x.codec && x.codec !== '?' ? ' · ' + esc(x.codec) : '') + ' · bấm để chuyển</span>' : '') +
+      (no >= 0 ? '<button class="pick" data-unpick="' + x.id + '" title="Bỏ khỏi trình chiếu" aria-label="Bỏ khỏi trình chiếu">' + (no + 1) + ' ×</button>' : '') +
+      '<div class="nm"><span>' + esc(x.name) + '</span><span class="muted">' + (x.id === cur ? 'Đang chỉnh' : (S.align[x.id] ? 'Đã căn' : '')) + '</span></div>' +
+      '<button class="del" data-del="' + x.id + '" title="Xóa khỏi thư viện" aria-label="Xóa">×</button></div>';
+  }).join('') : '<div class="emptylib">' + (S.tab === 'live' ? 'Chưa có hình nền động. Bấm "+ Video" để thêm file .mp4, .webm hoặc .gif.' : 'Chưa có ảnh. Bấm "+ Ảnh" hoặc "+ Thư mục".') + '</div>';
+}
+document.querySelector('aside').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var m = mon(S.sel); if (!m) return;
+  var set = grp(m);
+  if (b.dataset.iv) { S[ivKey()] = +b.dataset.iv; save(); renderLib(); return; }
+  if (b.id === 'slAll') {
+    var k = tabKey(); set[k] = set[k] || [];
+    S.library.forEach(function (i) { if (i.kind === S.tab && set[k].indexOf(i.id) < 0) set[k].push(i.id); });
+    if (set[k].length && LAYOUT.mode(set, libMap()) !== S.tab) set.wp = set[k][0];
+    save(); renderAll(); return;
+  }
+  if (b.id === 'slNone') { set[tabKey()] = []; save(); renderAll(); return; }
+});
+$('slideBar').addEventListener('change', function (e) {
+  if (e.target.id === 'interval') { var v = Math.round(+e.target.value); if (v >= 1 && v <= 1440) { S[ivKey()] = v; save(); } renderLib(); }
+});
+$('lib').addEventListener('click', function (e) {
+  var m = mon(S.sel); if (!m) return;
+  var set = grp(m);
+  var del = e.target.closest('[data-del]');
+  if (del) {
+    e.stopPropagation();
+    api('/api/delete', { id: del.dataset.del }).then(load);
+    return;
+  }
+  var un = e.target.closest('[data-unpick]');
+  if (un) {
+    e.stopPropagation();
+    var k = tabKey();
+    set[k] = (set[k] || []).filter(function (x) { return x !== un.dataset.unpick; });
+    if (set.wp === un.dataset.unpick) set.wp = set[k][0] || set.wp;
+    save(); renderAll(); return;
+  }
+  var t = e.target.closest('.tile'); if (!t) return;
+  var bx = byId(t.dataset.id);
+  if (bx && bx.conv && bx.conv.state !== 'loi') { toast('Video đang được chuyển sang H.264, xong là dùng được.'); return; }
+  if (bx && (typeof PLAY[bx.url] === 'string' || (bx.conv && bx.conv.state === 'loi'))) {
+    api('/api/convert', { id: bx.id }).then(load);
+    toast('Đang chuyển video sang MP4 H.264 để chạy được. Lần đầu app sẽ tải bộ chuyển (khoảng 130MB).', 8000);
+    return;
+  }
+  set.wp = t.dataset.id;
+  if (set.slide) { var k = tabKey(); set[k] = set[k] || []; if (set[k].indexOf(set.wp) < 0) set[k].push(set.wp); }
+  save(); renderAll();
+});
+$('lib').addEventListener('mouseover', function (e) {
+  var t = e.target.closest('.tile'), v = t && t.querySelector('video');
+  if (v && v.paused) v.play().catch(function () {});
+});
+$('lib').addEventListener('mouseout', function (e) {
+  var t = e.target.closest('.tile'), v = t && t.querySelector('video');
+  if (v && !t.contains(e.relatedTarget)) v.pause();
+});
+$('tabStatic').onclick = function () { S.tab = 'static'; renderLib(); };
+$('tabLive').onclick = function () { S.tab = 'live'; renderLib(); };
+$('add').onclick = function () {
+  $('file').accept = S.tab === 'live' ? 'video/*,.gif,.webp' : 'image/*';
+  $('file').value = ''; $('file').click();
+};
+$('addFolder').onclick = function () { $('folder').value = ''; $('folder').click(); };
+function uploadFiles(files, kind, done) {
+  var i = 0, ids = [];
+  (function next() {
+    if (i >= files.length) { busy(false); done(ids); return; }
+    var f = files[i++]; busy(true, 'Đang thêm ' + i + '/' + files.length + '...');
+    var url = URL.createObjectURL(f);
+    probe(url, kind === 'live' && !/\.(gif|webp)$/i.test(f.name)).then(function (r) {
+      URL.revokeObjectURL(url);
+      return fetch('/api/upload?kind=' + kind + '&name=' + encodeURIComponent(f.name) + '&ratio=' + (r || ''), { method: 'POST', body: f });
+    }).then(function (r) { return r.json(); }).then(function (r) { if (r.error) toast(r.error); else ids.push(r.id); next(); })
+      .catch(function () { toast('Lỗi khi thêm ' + f.name); next(); });
+  })();
+}
+function afterUpload(ids) {
+  var m = mon(S.sel), set = m ? grp(m) : null;
+  if (set && set.slide && ids.length) { var k = tabKey(); set[k] = (set[k] || []).concat(ids); save(); }
+  load().then(function () { toast('Đã thêm ' + ids.length + ' file' + (set && set.slide ? ' vào thư viện và trình chiếu' : ' vào thư viện')); });
+}
+$('file').onchange = function () {
+  var files = Array.prototype.slice.call(this.files);
+  if (files.length) uploadFiles(files, S.tab === 'live' ? 'live' : 'static', afterUpload);
+};
+$('folder').onchange = function () {
+  var files = Array.prototype.slice.call(this.files).filter(function (f) { return /\.(jpe?g|png|webp|bmp|gif|avif)$/i.test(f.name); });
+  files.sort(function (a, b) { return (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'vi', { numeric: true }); });
+  if (!files.length) { toast('Thư mục không có ảnh'); return; }
+  uploadFiles(files, 'static', afterUpload);
+};
+$('wide').onclick = function () {
+  document.body.classList.toggle('wide');
+  this.textContent = document.body.classList.contains('wide') ? 'Thu nhỏ' : 'Phóng to';
+  fitScale(); renderStage();
+};
+
+// ---------- Ap dung ----------
+function loadMedia(item) {
+  return new Promise(function (res) {
+    if (isVideo(item)) {
+      var v = document.createElement('video'); v.muted = true; v.preload = 'auto';
+      var done = false, fin = function (ok) { if (!done) { done = true; res(ok ? v : null); } };
+      v.onloadeddata = function () { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+      v.onseeked = function () { fin(true); }; v.onerror = function () { fin(false); };
+      setTimeout(function () { fin(v.readyState >= 2); }, 6000);
+      v.src = item.url;
+    } else {
+      var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = item.url;
+    }
+  });
+}
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function hasLive() {
+  var lib = libMap();
+  return S.monitors.some(function (m) {
+    var set = S.groups[m.g] || {};
+    return [set.wp].concat(LAYOUT.groupList(set, lib)).some(function (id) { return lib[id] && lib[id].kind === 'live'; });
+  });
+}
+function frameCount() {
+  if (hasLive()) return 1; // co hinh dong: cua so hinh dong tu trinh chieu
+  var lib = libMap(), lens = [], seen = {};
+  S.monitors.forEach(function (m) {
+    if (seen[m.g]) return; seen[m.g] = 1;
+    var n = LAYOUT.groupList(S.groups[m.g], lib).length; if (n > 1) lens.push(n);
+  });
+  if (!lens.length) return 1;
+  var l = lens.reduce(function (a, b) { return a / gcd(a, b) * b; }, 1);
+  return l <= 60 ? l : Math.max.apply(null, lens);
+}
+function composeFrame(k, F, cache) {
+  S.slide = F > 1 ? k : null;
+  var P = LAYOUT.place(S), vs = S.virtual; S.slide = null;
+  var cv = document.createElement('canvas'); cv.width = vs.w; cv.height = vs.h;
+  var ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, vs.w, vs.h); ctx.imageSmoothingQuality = 'high';
+  return Promise.all(S.monitors.map(function (m) {
+    var p = P.out[m.id];
+    if (!p.item) return null;
+    if (!cache[p.item.id]) cache[p.item.id] = loadMedia(p.item);
+    return cache[p.item.id].then(function (img) {
+      if (!img) return;
+      var x = m.left - vs.x, y = m.top - vs.y;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, m.pw, m.ph); ctx.clip();
+      ctx.drawImage(img, x + p.px.x, y + p.px.y, p.px.w, p.px.h);
+      ctx.restore();
+    });
+  })).then(function () { return new Promise(function (res) { cv.toBlob(res, 'image/jpeg', 0.95); }); });
+}
+$('apply').onclick = function () {
+  var F = frameCount(), stamp = Date.now(), cache = {}, k = 0, keep = '', live = hasLive();
+  busy(true, live ? 'Đang bật hình nền động...' : 'Đang ghép hình nền...');
+  clearTimeout(saveT);
+  api('/api/config', cfgBody()).then(function () {
+    // Co hinh dong: bat ngay, anh tinh du phong ghep sau
+    if (!live) return;
+    return api('/api/apply_live', {}).then(function (r) { keep = r.version || ''; });
+  }).then(function step() {
+    if (F > 1) busy(true, 'Đang ghép ảnh trình chiếu ' + (k + 1) + '/' + F + '...');
+    return composeFrame(k, F, cache).then(function (blob) {
+      return fetch('/api/apply_static?frame=' + k + '&count=' + F + '&stamp=' + stamp + '&keep=' + keep, { method: 'POST', body: blob }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      k++;
+      if (k < F) { if (k % 8 === 0) cache = {}; return step(); }
+      return r;
+    });
+  }).then(function (r) {
+    busy(false);
+    $('liveOff').style.display = r.live ? '' : 'none';
+    toast(!r.ok ? 'Windows không nhận hình nền, thử lại xem.' : r.live ? 'Đã áp dụng! Hình nền động đang bật (vài giây là chạy). Bấm phải icon góc màn hình để đổi nhanh.' :
+      r.slideshow ? 'Đã áp dụng! Ảnh tĩnh đổi sau mỗi ' + S.interval + ' phút. Bấm phải icon góc màn hình để chuyển hình.' : 'Đã áp dụng hình nền cho ' + S.monitors.length + ' màn hình.', 5000);
+  }).catch(function (e) { busy(false); toast('Lỗi: ' + e); });
+};
+$('liveOff').onclick = function () {
+  api('/api/live_off', {}).then(function () { $('liveOff').style.display = 'none'; toast('Đã tắt hình nền động, giữ hình tĩnh.'); });
+};
+$('quit').onclick = function () {
+  if (!confirm('Thoát hẳn app? Icon ở góc dưới phải cũng tắt, hình nền động (nếu có) sẽ tắt, hình nền tĩnh vẫn giữ.\n\nMuốn để app chạy nền thì chỉ cần đóng cửa sổ này.')) return;
+  api('/api/quit', {}).finally(function () { window.close(); });
+};
+$('startup').onchange = function () { api('/api/startup', { on: this.checked }); };
+
+function renderAll() {
+  renderStage(); renderPanel(); renderLib();
+  var g = {}; S.monitors.forEach(function (m) { g[m.g] = 1; });
+  $('nMons').textContent = S.monitors.length; $('nGroups').textContent = Object.keys(g).length + ' kiểu hình';
+}
+setInterval(function () { fetch('/api/ping').catch(function () {}); }, 3000);
+load();
+</script>
+</body>
+</html>
