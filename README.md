@@ -7,6 +7,11 @@ App đặt hình nền cho máy Windows nhiều màn hình.
 - Hình tĩnh và hình nền động (video), mỗi hình nhớ căn chỉnh riêng cho từng màn.
 - Trình chiếu ảnh tĩnh và trình chiếu video, đổi nhanh bằng icon ◀ ▶ ở thanh tác vụ.
 - Tự chuyển video Edge không phát được (HEVC...) sang MP4 H.264.
+- Độ sáng và chế độ đêm cho từng màn; tự xếp lại khi đổi bố cục màn trong Windows.
+
+## Tải về
+
+[HinhNenNhieuMan.zip](https://github.com/vocvachmaytau/hinh-nen-nhieu-man/raw/main/HinhNenNhieuMan.zip): giải nén rồi chạy `CHAY.bat`.
 
 ## Chạy
 
