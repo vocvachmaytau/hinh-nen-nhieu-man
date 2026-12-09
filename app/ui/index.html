@@ -70,8 +70,18 @@ body.wide #panel{height:178px}
 body.wide #panel .col{padding:8px 12px;gap:4px;border-radius:18px}
 body.wide #panel .col:nth-child(1) h2{font-size:17px !important}
 body.wide #panel .col h2{font-size:14px}
-body.wide .sl{padding:3px 10px}
+body.wide .sl{height:24px;padding:0 10px}
 body.wide .sl b{font-size:14px}
+body.wide #panel .col{gap:3px}
+body.wide .seg{padding:3px}
+body.wide .seg button{height:22px;font-size:13px}
+body.wide .rs{height:22px}
+body.wide #panel .col:nth-child(3){padding:6px 10px}
+body.wide #panel .col:nth-child(3) h2{padding:0 8px}
+body.wide .pills.lp button{height:22px;font-size:12px}
+body.wide .lrow{padding:1px 4px 1px 2px}
+body.wide .lrow .moon{width:22px;height:22px}
+body.wide .lrow b{font-size:14px}
 #applyMini{display:none;background:#ffd400;color:#0a0a0a;font-weight:600}
 body.wide #applyMini{display:block}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -125,9 +135,13 @@ body.wide #applyMini{display:block}
 .cur .muted{color:#a6a6a6 !important}
 .cur .th{width:54px;height:36px;flex:none;background:#000;overflow:hidden;border-radius:12px}
 .cur .th>*{width:100%;height:100%;object-fit:cover}
-.sl{display:flex;flex-direction:column;gap:2px;border-radius:16px;padding:5px 12px}
-.sl span{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
-.sl b{font-size:18px;font-weight:500 !important;letter-spacing:-.03em;line-height:1.1}
+.sl{display:flex;align-items:center;gap:8px;border-radius:16px;padding:0 12px;height:36px;flex:none}
+.sl span{font-size:13px;width:74px;flex:none;white-space:nowrap}
+.sl input{flex:1;min-width:0}
+.sl b{font-size:16px;font-weight:600 !important;letter-spacing:-.03em;width:46px;text-align:right;flex:none}
+.rs{height:28px;padding:0 12px;font-size:12px;flex:none;background:#1a1a1a;color:#f2f2f2}
+.pills.lp .nall{width:30px;padding:0;display:flex;align-items:center;justify-content:center}
+.pills.lp .nall.on{background:#0a0a0a;color:#ff9f1c}
 .sl.zoom{background:#1a1a1a}
 .sl.ox{background:#ff3d1f;color:#0a0a0a}.sl.ox input{accent-color:#0a0a0a}
 .sl.oy{background:#2e6bff;color:#fff}.sl.oy input{accent-color:#fff}
@@ -491,13 +505,11 @@ function renderPanel() {
     joins +
     '<div class="cur"><div class="th">' + mediaHtml(it, '', '') + '</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it ? it.name : 'Chưa chọn ảnh') + '</div><div class="muted">' + curKind + '</div></div></div></div>' +
     lightCard(m) +
-    '<div class="col"><h2>Căn chỉnh hình này</h2>' +
+    '<div class="col"><div class="row" style="align-items:center"><h2>Căn chỉnh hình này</h2><button id="reset" class="rs">Đặt lại</button></div>' +
     '<div class="seg">' + fits + '</div>' +
     slider('zoom', 'Phóng to', 50, 300, a.zoom, '%') + slider('ox', 'Dịch ngang', -100, 100, a.ox, '') + slider('oy', 'Dịch dọc', -100, 100, a.oy, '') +
-    (isVideo(it) ? '<label class="sl speed"><span>Tốc độ video (mọi màn)<b id="v_speed">' + spd(it) + '×</b></span><input type="range" data-k="speed" min="25" max="200" step="5" value="' + Math.round(spd(it) * 100) + '"></label>' +
-      '<div class="pills spd">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(function (v) { return '<button data-spd="' + v + '" class="' + (spd(it) === v ? 'on' : '') + '">' + v + '×</button>'; }).join('') + '</div>' : '') +
-    
-    '<button id="reset">Đặt lại hình này</button></div>';
+    (isVideo(it) ? '<label class="sl speed"><span>Tốc độ</span><input type="range" data-k="speed" min="25" max="200" step="25" value="' + Math.round(spd(it) * 100) + '" title="Tốc độ video (mọi màn)"><b id="v_speed">' + spd(it) + '×</b></label>' : '') +
+    '</div>';
 }
 // Do sang + che do dem theo tung man
 function lightOf(m) {
@@ -520,6 +532,7 @@ function sendLight(m, patch) {
   clearTimeout(lightT);
   lightT = setTimeout(function () { var q = lightQ; lightQ = {}; api('/api/light', q); }, 150);
 }
+var MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function lightCard(m) {
   // Moi man mot hang: so man + thanh do sang + nut che do dem; man dang chon duoc lam noi
   var anyNight = false, rows = S.monitors.map(function (o) {
@@ -529,20 +542,21 @@ function lightCard(m) {
       '<input type="range" data-l="bright" data-mid="' + esc(o.id) + '" min="0" max="100" value="' + L.bright + '" aria-label="Độ sáng màn ' + o.num + '">' +
       '<b id="v_bright_' + esc(o.id) + '">' + L.bright + '%</b>' +
       '<button class="moon' + (L.night ? ' on' : '') + '" data-night="' + esc(o.id) + '" title="Chế độ đêm màn ' + o.num + '" aria-label="Chế độ đêm màn ' + o.num + '">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>' +
-      (L.ddc ? '' : '<i class="soft" title="Màn này không cho chỉnh sáng qua cáp, app làm tối bằng phần mềm">PM</i>') +
+      MOON + '</button>' +
       '</div>';
   }).join('');
+  var allNight = S.monitors.every(function (o) { return lightOf(o).night; });
   var Lm = lightOf(m).night ? lightOf(m) : (S.monitors.map(lightOf).filter(function (x) { return x.night; })[0] || lightOf(m));
   return '<div class="col light' + (anyNight ? ' night' : '') + '">' +
     '<div class="row" style="align-items:center"><h2>Độ sáng</h2><div class="pills lp" style="flex:none">' +
-    [25, 50, 75, 100].map(function (v) { return '<button data-lball="' + v + '">' + v + '%</button>'; }).join('') + '</div></div>' +
+    [25, 50, 75, 100].map(function (v) { return '<button data-lball="' + v + '">' + v + '%</button>'; }).join('') +
+    '<button class="nall' + (allNight ? ' on' : '') + '" data-nightall="1" title="Chế độ đêm tất cả màn hình" aria-label="Chế độ đêm tất cả màn hình">' + MOON + '</button></div></div>' +
     rows +
-    (anyNight ? '<label class="sl warm"><span>Độ ấm chế độ đêm<b id="v_warm">' + Lm.warm + '%</b></span><input type="range" data-l="warm" min="0" max="100" value="' + Lm.warm + '"></label>' : '') +
+    (anyNight ? '<label class="sl warm"><span>Độ ấm</span><input type="range" data-l="warm" min="0" max="100" value="' + Lm.warm + '" title="Độ ấm chế độ đêm"><b id="v_warm">' + Lm.warm + '%</b></label>' : '') +
     '</div>';
 }
 function slider(k, label, min, max, v, unit) {
-  return '<label class="sl ' + k + '"><span>' + label + '<b id="v_' + k + '">' + v + unit + '</b></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" value="' + v + '"></label>';
+  return '<label class="sl ' + k + '"><span>' + label + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" value="' + v + '"><b id="v_' + k + '">' + v + unit + '</b></label>';
 }
 $('panel').addEventListener('input', function (e) {
   var l = e.target.dataset.l;
@@ -610,6 +624,7 @@ $('panel').addEventListener('click', function (e) {
     save(); renderAll();
   }
   else if (b.dataset.lball) { sendLight(m, { bright: +b.dataset.lball, _all: true }); renderPanel(); }
+  else if (b.dataset.nightall) { var on = !S.monitors.every(function (o) { return lightOf(o).night; }); sendLight(m, { night: on, _all: true }); renderPanel(); }
   else if (b.dataset.night) { var nm = mon(b.dataset.night); sendLight(nm, { night: !lightOf(nm).night }); renderPanel(); }
   else if (b.dataset.spd) { if (it) setSpd(it, +b.dataset.spd); }
   else if (b.id === 'reset') {
