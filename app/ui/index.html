@@ -17,19 +17,27 @@ button.on{background:#f2f2f2;color:#0a0a0a}
 button.ghost{background:#2a2a2a}
 button:disabled{opacity:.5;cursor:wait}
 h1,h2{font-weight:500;margin:0;letter-spacing:-.02em}
-h1{font-size:20px;white-space:nowrap}
+h1{font-size:17px;white-space:nowrap}
+header .brand svg{width:26px;height:26px}
+header .brand .muted{font-size:12px}
+header .bar{padding:6px !important;border-radius:22px !important;gap:6px !important}
+header .count{border-radius:16px !important;padding:2px 12px !important}
+header .count span{font-size:12px !important}
+label.chk{border-radius:16px !important;padding:2px 12px !important;font-size:13px}
+label.chk .sw{transform:scale(.85)}
+header .bar>button{border-radius:16px !important;font-size:13px}
 h2{font-size:17px}
 .muted{color:#a6a6a6;font-size:13px}
 input[type=checkbox]{width:16px;height:16px;accent-color:#0a0a0a;margin:0}
 input[type=range]{width:100%;accent-color:#ff9f1c;margin:0}
 input[type=number],select{height:34px;border:none;background:#2a2a2a;padding:0 10px;border-radius:17px}
 /* thanh tren */
-header{flex:none;display:flex;gap:14px;height:84px}
+header{flex:none;display:flex;gap:12px;height:60px}
 header .bar{flex:1;display:flex;gap:8px;padding:8px;background:#0a0a0a;border-radius:28px;min-width:0}
-header .brand{flex:1.7;background:#5bb8f5;color:#0a0a0a;border-radius:20px;padding:10px 18px;display:flex;align-items:center;gap:14px;min-width:0}
+header .brand{flex:1.7;background:#5bb8f5;color:#0a0a0a;border-radius:16px;padding:4px 14px;display:flex;align-items:center;gap:14px;min-width:0}
 header .brand .muted{color:#0a0a0a}
 header .count{flex:.8;background:#ff9f1c;color:#0a0a0a;border-radius:20px;padding:6px 16px;display:flex;align-items:center;gap:10px}
-header .count b{font-size:46px;font-weight:500;letter-spacing:-.04em;line-height:1}
+header .count b{font-size:32px;font-weight:500;letter-spacing:-.04em;line-height:1}
 header .count span{font-size:13px;line-height:1.25}
 label.chk{flex:1;background:#1a1a1a;border-radius:20px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;line-height:1.25}
 label.chk input{display:none}
@@ -48,7 +56,7 @@ label.chk input:checked+.sw::after{left:26px}
 .libsw:has(input:checked) .sw::after{background:#ffd400}
 header .bar>button{flex:.6;height:auto;border-radius:20px;background:#d9d9d9;color:#0a0a0a;white-space:nowrap}
 header #liveOff{background:#ff3d1f}
-button.go{width:220px;flex:none;height:auto;background:#ffd400;color:#0a0a0a;border-radius:28px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:500;letter-spacing:-.02em;text-align:left;line-height:1.1}
+button.go{width:200px;flex:none;height:auto;background:#ffd400;color:#0a0a0a;border-radius:22px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:500;letter-spacing:-.02em;text-align:left;line-height:1.1}
 main{flex:1;display:flex;gap:14px;min-height:0}
 .left{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .card{background:#0a0a0a;border-radius:30px;padding:10px}
@@ -72,8 +80,16 @@ body.wide aside{display:none}
 #legend>div{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:16px;background:#1a1a1a;font-size:13px}
 #legend i{display:inline-block;width:14px;height:14px;border-radius:7px}
 /* 3 the duoi */
-#panel{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:none;padding:0;border-radius:0}
-#panel .col{display:flex;flex-direction:column;gap:8px;min-width:0;border-radius:28px;padding:16px 18px}
+/* Cac o duoi cao co dinh: nhieu man thi cuon ben trong, so do man khong bi co lai */
+#panel{flex:none;height:272px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:none;padding:0;border-radius:0}
+#panel .col{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;overflow-y:auto;border-radius:24px;padding:12px 14px}
+#panel .col::-webkit-scrollbar{width:6px}
+#panel .col>*{flex-shrink:0}
+#panel .col:nth-child(1) h2{font-size:22px !important}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{display:flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;background:#cfcfcf;cursor:pointer;font-size:13px;font-weight:500}
+.chip input{display:none}
+.chip.on{background:#0a0a0a;color:#fff}
 #panel .col:nth-child(1){background:#e6e6e6;color:#0a0a0a}
 #panel .col:nth-child(2){background:#5bb8f5;color:#0a0a0a}
 #panel .col:nth-child(3){background:#0a0a0a;padding:10px}
@@ -87,21 +103,21 @@ body.wide aside{display:none}
 #panel .col:nth-child(1) .pills button.on{background:#0a0a0a;color:#fff}
 #panel #inch{width:84px;flex:none;background:#ff9f1c;color:#0a0a0a;font-size:18px;padding:0 6px 0 12px;font-weight:500;border-radius:17px}
 .seg{display:flex;gap:4px;background:#0a0a0a;border-radius:20px;padding:4px}
-.seg button{flex:1;height:30px;padding:0;border-radius:15px;background:transparent;color:#d9d9d9}
+.seg button{flex:1;height:26px;padding:0;border-radius:15px;background:transparent;color:#d9d9d9}
 .seg button.on{background:#f2f2f2;color:#0a0a0a}
 .seg4{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
-.seg4 button{height:30px}
+.seg4 button{height:26px;font-size:13px}
 .join{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.45);cursor:pointer;font-size:14px}
 .join.slide{background:#0a0a0a;color:#f2f2f2}
 .join.slide.on{background:#ffd400;color:#0a0a0a}
 .join.slide input{accent-color:#0a0a0a}
-.cur{display:flex;gap:10px;align-items:center;background:#0a0a0a;color:#f2f2f2;padding:6px;border-radius:18px}
+.cur{display:flex;gap:10px;align-items:center;background:#0a0a0a;color:#f2f2f2;padding:5px;border-radius:16px;flex:none}
 .cur .muted{color:#a6a6a6 !important}
 .cur .th{width:54px;height:36px;flex:none;background:#000;overflow:hidden;border-radius:12px}
 .cur .th>*{width:100%;height:100%;object-fit:cover}
-.sl{display:flex;flex-direction:column;gap:4px;border-radius:20px;padding:8px 14px}
+.sl{display:flex;flex-direction:column;gap:2px;border-radius:16px;padding:5px 12px}
 .sl span{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}
-.sl b{font-size:22px;font-weight:500 !important;letter-spacing:-.03em;line-height:1.1}
+.sl b{font-size:18px;font-weight:500 !important;letter-spacing:-.03em;line-height:1.1}
 .sl.zoom{background:#1a1a1a}
 .sl.ox{background:#ff3d1f;color:#0a0a0a}.sl.ox input{accent-color:#0a0a0a}
 .sl.oy{background:#2e6bff;color:#fff}.sl.oy input{accent-color:#fff}
@@ -121,18 +137,18 @@ body.wide aside{display:none}
 .nightsw input:checked+.sw{background:#ff9f1c}
 .nightsw input:checked+.sw::after{left:21px;background:#0a0a0a}
 .sl.warm{background:rgba(0,0,0,.12)}
-.lrow{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:18px;background:rgba(0,0,0,.08)}
+.lrow{display:flex;align-items:center;gap:8px;padding:3px 6px 3px 4px;flex:none;border-radius:18px;background:rgba(0,0,0,.08)}
 .lrow.sel{background:rgba(0,0,0,.18)}
-.lrow .ln{width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:#0a0a0a;flex:none;box-shadow:0 0 0 2px #0a0a0a}
+.lrow .ln{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:#0a0a0a;flex:none;box-shadow:0 0 0 2px #0a0a0a}
 .lrow input{flex:1;min-width:0}
 .lrow b{width:44px;text-align:right;font-size:16px;font-weight:600}
-.lrow .moon{width:32px;height:32px;padding:0;border-radius:16px;background:rgba(0,0,0,.15);color:#0a0a0a;display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .moon{width:26px;height:26px;padding:0;border-radius:13px;background:rgba(0,0,0,.15);color:#0a0a0a;display:flex;align-items:center;justify-content:center;flex:none}
 .lrow .moon.on{background:#0a0a0a;color:#ff9f1c}
 .lrow .soft{font-style:normal;font-size:10px;font-weight:600;background:#0a0a0a;color:#ffd400;border-radius:8px;padding:2px 5px}
 #panel .col:nth-child(1) .join{background:#cfcfcf}
 .pills.spd button{height:28px;font-size:12px;padding:0 4px;background:#1a1a1a}
 .pills.spd button.on{background:#5bb8f5;color:#0a0a0a}
-#reset{background:#d9d9d9;color:#0a0a0a;align-self:stretch !important}
+#reset{background:#d9d9d9;color:#0a0a0a;align-self:stretch !important;height:30px;flex:none}
 /* thu vien */
 aside{width:372px;flex:none;background:#0a0a0a;border-radius:30px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
 aside>.row{padding:4px 2px 0 6px;flex-wrap:nowrap;gap:6px;align-items:center}
@@ -448,9 +464,11 @@ function renderPanel() {
   var m = mon(S.sel); if (!m) { $('panel').innerHTML = '<div class="muted">Không thấy màn hình nào.</div>'; return; }
   var P = LAYOUT.place(S), p = P.out[m.id], d = P.D[m.id], set = grp(m), it = p.item, a = adjOf(it, m);
   var portrait = m.ph > m.pw;
-  var joins = S.monitors.filter(function (o) { return o.id !== m.id; }).map(function (o) {
-    return '<label class="join"><input type="checkbox" data-join="' + esc(o.id) + '"' + (o.g === m.g ? ' checked' : '') + '> Ghép với màn ' + o.num + '<span class="muted" style="margin-left:auto">' + o.inch + '″</span></label>';
-  }).join('') || '<div class="muted">Chỉ có 1 màn hình.</div>';
+  // Ghep man: chip nho tren 1 hang, khong dan cao theo so man
+  var others = S.monitors.filter(function (o) { return o.id !== m.id; });
+  var joins = others.length ? '<div class="chips"><span class="muted">Ghép với</span>' + others.map(function (o) {
+    return '<label class="chip' + (o.g === m.g ? ' on' : '') + '" title="Ghép với màn ' + o.num + ' (' + o.inch + '″)"><input type="checkbox" data-join="' + esc(o.id) + '"' + (o.g === m.g ? ' checked' : '') + '>Màn ' + o.num + '</label>';
+  }).join('') + '</div>' : '<div class="muted">Chỉ có 1 màn hình.</div>';
   var fit = p.fit || 'cover';
   var fits = FITS.map(function (f) { return '<button data-fit="' + f[0] + '" class="' + (fit === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('');
   var curKind = it ? (it.kind === 'live' ? 'Hình nền động' : 'Ảnh tĩnh') + (p.list.length ? ' · hình ' + (p.list.indexOf(it.id) + 1) + '/' + p.list.length + ' trong trình chiếu' : '') : 'Bấm một ảnh trong thư viện';
@@ -459,7 +477,7 @@ function renderPanel() {
     '<div class="muted">' + esc(m.name) + ' · ' + m.pw + '×' + m.ph + '</div>' +
     '<div class="pills" style="align-items:center"><input type="number" id="inch" min="10" max="110" step="0.5" value="' + m.inch + '" title="Sửa nếu Windows báo sai" style="flex:none"><span class="muted">inch · ' + (m.detInch ? 'tự nhận' + (Math.abs(m.inch - m.detInch) > 0.01 ? ' (Windows báo ' + m.detInch + '″)' : '') : 'nhập tay') + ' · khoảng ' + Math.round(d.w * 2.54) + '×' + Math.round(d.h * 2.54) + ' cm</span></div>' +
     '<div class="seg seg4">' + ORIENTS.map(function (n, i) { return '<button data-rot="' + i + '" class="' + (curOrient(m) === i ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
-    '<div class="muted" style="margin-top:4px">Hình nền</div>' + joins +
+    joins +
     '<div class="cur"><div class="th">' + mediaHtml(it, '', '') + '</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it ? it.name : 'Chưa chọn ảnh') + '</div><div class="muted">' + curKind + '</div></div></div></div>' +
     lightCard(m) +
     '<div class="col"><h2>Căn chỉnh hình này</h2>' +
@@ -467,7 +485,7 @@ function renderPanel() {
     slider('zoom', 'Phóng to', 50, 300, a.zoom, '%') + slider('ox', 'Dịch ngang', -100, 100, a.ox, '') + slider('oy', 'Dịch dọc', -100, 100, a.oy, '') +
     (isVideo(it) ? '<label class="sl speed"><span>Tốc độ video (mọi màn)<b id="v_speed">' + spd(it) + '×</b></span><input type="range" data-k="speed" min="25" max="200" step="5" value="' + Math.round(spd(it) * 100) + '"></label>' +
       '<div class="pills spd">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(function (v) { return '<button data-spd="' + v + '" class="' + (spd(it) === v ? 'on' : '') + '">' + v + '×</button>'; }).join('') + '</div>' : '') +
-    '<div class="muted">Mỗi hình nhớ căn chỉnh riêng cho từng màn. Khi trình chiếu, hình nào cũng hiện đúng như đã chỉnh.</div>' +
+    
     '<button id="reset">Đặt lại hình này</button></div>';
 }
 // Do sang + che do dem theo tung man
@@ -508,7 +526,6 @@ function lightCard(m) {
   return '<div class="col light' + (anyNight ? ' night' : '') + '">' +
     '<div class="row" style="align-items:center"><h2>Độ sáng</h2><div class="pills lp" style="flex:none">' +
     [25, 50, 75, 100].map(function (v) { return '<button data-lball="' + v + '">' + v + '%</button>'; }).join('') + '</div></div>' +
-    '<div class="muted" style="margin-top:-4px">Nút % chỉnh tất cả màn · 🌙 bật chế độ đêm từng màn</div>' +
     rows +
     (anyNight ? '<label class="sl warm"><span>Độ ấm chế độ đêm<b id="v_warm">' + Lm.warm + '%</b></span><input type="range" data-l="warm" min="0" max="100" value="' + Lm.warm + '"></label>' : '') +
     '</div>';
