@@ -293,7 +293,7 @@ function adjOf(item, m, create) {
 }
 
 function load() {
-  return api('/api/state').then(function (st) {
+  return api('/api/state' + (AUTO ? '?applied=1' : '')).then(function (st) {
     S.monitors = st.monitors; S.groups = st.groups; S.library = st.library; S.virtual = st.virtual;
     S.interval = st.interval || 5; S.linterval = st.linterval || 5; S.align = st.align || {}; S.light = st.light || {};
     if (!st.alignV) {
@@ -829,11 +829,12 @@ function composeFrame(k, F, cache) {
     });
   })).then(function () { return new Promise(function (res) { cv.toBlob(res, 'image/jpeg', 0.95); }); });
 }
-$('apply').onclick = function () {
+$('apply').onclick = function () { doApply(false); };
+function doApply(re) {
   var F = frameCount(), stamp = Date.now(), cache = {}, k = 0, keep = '', live = hasLive();
   busy(true, live ? 'Đang bật hình nền động...' : 'Đang ghép hình nền...');
   clearTimeout(saveT);
-  api('/api/config', cfgBody()).then(function () {
+  return api('/api/config', cfgBody()).then(function () {
     // Co hinh dong: bat ngay, anh tinh du phong ghep sau
     if (!live) return;
     return api('/api/apply_live', {}).then(function (r) { keep = r.version || ''; });
@@ -849,10 +850,10 @@ $('apply').onclick = function () {
   }).then(function (r) {
     busy(false);
     $('liveOff').style.display = r.live ? '' : 'none';
-    toast(!r.ok ? 'Windows không nhận hình nền, thử lại xem.' : r.live ? 'Đã áp dụng! Hình nền động đang bật (vài giây là chạy). Bấm phải icon góc màn hình để đổi nhanh.' :
+    toast(!r.ok ? 'Windows không nhận hình nền, thử lại xem.' : re ? 'Đã cập nhật hình nền theo bố cục màn hình mới trong Windows.' : r.live ? 'Đã áp dụng! Hình nền động đang bật (vài giây là chạy). Bấm phải icon góc màn hình để đổi nhanh.' :
       r.slideshow ? 'Đã áp dụng! Ảnh tĩnh đổi sau mỗi ' + S.interval + ' phút. Bấm phải icon góc màn hình để chuyển hình.' : 'Đã áp dụng hình nền cho ' + S.monitors.length + ' màn hình.', 5000);
   }).catch(function (e) { busy(false); toast('Lỗi: ' + e); });
-};
+}
 $('liveOff').onclick = function () {
   api('/api/live_off', {}).then(function () { $('liveOff').style.display = 'none'; toast('Đã tắt hình nền động, giữ hình tĩnh.'); });
 };
@@ -867,8 +868,22 @@ function renderAll() {
   var g = {}; S.monitors.forEach(function (m) { g[m.g] = 1; });
   $('nMons').textContent = S.monitors.length; $('nGroups').textContent = Object.keys(g).length + ' kiểu hình';
 }
-setInterval(function () { fetch('/api/ping').catch(function () {}); }, 3000);
-load();
+var AUTO = /[?&]auto=1/.test(location.search);
+if (!AUTO) setInterval(function () { fetch('/api/ping').catch(function () {}); }, 3000);
+// Keo man / doi do phan giai trong Windows: so do tu xep lai theo Windows, hinh nen dang dung tu ghep lai
+var WS = null, wsT = 0;
+function hadApplied() { return S.monitors.some(function (m) { var p = grp(m); return p && p.wp; }); }
+function relayout() {
+  var fin = function () { if (AUTO) fetch('/api/auto_done'); };
+  load().then(function () { return hadApplied() ? doApply(true) : null; }).then(fin, fin);
+}
+setInterval(function () {
+  fetch('/api/version').then(function (r) { return r.json(); }).then(function (v) {
+    if (WS === null) { WS = v.ws; return; }
+    if (v.ws !== WS && Date.now() - wsT > 4000) { WS = v.ws; wsT = Date.now(); relayout(); }
+  }).catch(function () {});
+}, 2000);
+if (AUTO) relayout(); else load();
 </script>
 </body>
 </html>

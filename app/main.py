@@ -461,6 +461,12 @@ def dims(inch, pw, ph):
     return a * h, h
 
 
+def win_sig(ms=None):
+    """Chu ky bo cuc man hinh trong cai dat Windows (vi tri + do phan giai)."""
+    ms = ms if ms is not None else detect_monitors()
+    return '|'.join('%s:%d,%d,%d,%d' % (m['id'], m['left'], m['top'], m['pw'], m['ph']) for m in sorted(ms, key=lambda m: m['id']))
+
+
 def default_layout(ms):
     for m in ms:
         m['dw'], m['dh'] = dims(m['inch'], m['pw'], m['ph'])
@@ -497,6 +503,9 @@ def build_state(applied=False):
         first_static = next((i['id'] for i in lib if i['kind'] == 'static'), None)
         letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
         new = [m for m in mons if 'x' not in saved.get(m['id'], {})]
+        # May doi bo cuc man trong Windows (keo man, doi do phan giai): xep lai so do theo Windows
+        if cfg.get('winsig') and cfg['winsig'] != win_sig(mons):
+            new = mons
         for m in mons:
             s = saved.get(m['id'], {})
             m['inch'] = s.get('inch') or m['detInch'] or 24
@@ -1180,12 +1189,61 @@ class Light:
 light = Light()
 
 
+class Relayout:
+    """Theo doi bo cuc man trong Windows. Doi thi ghep lai hinh nen theo bo cuc moi:
+    cua so app dang mo thi no tu lam, khong thi mo ngam 1 Edge khong giao dien de ghep roi tat."""
+    def __init__(self):
+        self.proc = None
+        self.started = 0
+        self.handled = None
+        self.since = 0
+        self.last = None
+
+    def check(self):
+        if self.proc:
+            if self.proc.poll() is not None or time.time() - self.started > 90:
+                self.done()
+            return
+        a = jload(APPLIED, {})
+        if not a.get('winsig') or not a.get('frames'):
+            return
+        sig = win_sig()
+        if sig != self.last:  # doi Windows on dinh 3 giay roi moi lam (dang keo man)
+            self.last, self.since = sig, time.time()
+            return
+        if sig == a['winsig'] or sig == self.handled or time.time() - self.since < 3:
+            return
+        self.handled = sig
+        if time.time() - ui_seen < 8:
+            return  # cua so app dang mo, tu xu ly
+        edge = find_edge()
+        if not edge:
+            return
+        log('Bo cuc man doi, ghep lai hinh nen')
+        self.started = time.time()
+        self.proc = subprocess.Popen([edge, '--headless=new', '--disable-gpu', '--mute-audio', '--no-first-run',
+                                      '--user-data-dir=' + os.path.join(DATA, 'edge-auto'), URL + '?auto=1'],
+                                     creationflags=0x08000000)
+
+    def done(self):
+        p, self.proc = self.proc, None
+        if p and p.poll() is None:
+            try:
+                p.kill()
+            except Exception:
+                pass
+
+
+relayout = Relayout()
+
+
 def watchdog():
     while True:
         time.sleep(2)
         try:
             if int(time.time()) % 10 < 2:
                 light.refresh()
+            relayout.check()
             live.watch()
             if not live.wanted:
                 slides.tick()
@@ -1269,14 +1327,18 @@ class H(BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(u.query)
         try:
             if p == '/':
-                last_ping = ui_seen = time.time()
+                if 'auto' not in q:
+                    last_ping = ui_seen = time.time()
                 return self.file(os.path.join(UI, 'index.html'))
             if p == '/live':
                 return self.file(os.path.join(UI, 'live.html'))
             if p == '/api/state':
                 return self.json(build_state(applied='applied' in q))
             if p == '/api/version':
-                return self.json({'v': jload(APPLIED, {}).get('version', 0), 'vs': virtual_screen(), 'w': live.wanted})
+                return self.json({'v': jload(APPLIED, {}).get('version', 0), 'vs': virtual_screen(), 'w': live.wanted, 'ws': win_sig()})
+            if p == '/api/auto_done':
+                relayout.done()
+                return self.json({'ok': True})
             if p == '/api/ping':
                 last_ping = ui_seen = time.time()
                 return self.json({'ok': True, 'liveRunning': live.running(), 'liveWanted': live.wanted})
@@ -1313,6 +1375,7 @@ class H(BaseHTTPRequestHandler):
                     cfg['linterval'] = data.get('linterval', cfg.get('linterval', 5))
                     cfg['align'] = data.get('align', cfg.get('align', {}))
                     cfg['alignV'] = data.get('alignV', cfg.get('alignV'))
+                    cfg['winsig'] = win_sig()
                     jsave(CFG, cfg)
                     return self.json({'ok': True})
                 if p == '/api/meta':
