@@ -371,8 +371,10 @@ def light_state(mons):
     out = {}
     for m in mons:
         mc = dict(c.get(m['id'], {}))
-        if light.ddc.get(m.get('device')) is not False or 'bright' not in mc:
-            if m.get('device') not in light.cur:
+        dev = m.get('device')
+        if light.ddc.get(dev) is not False or 'bright' not in mc:
+            if dev not in light.cur or time.time() - light.read_at.get(dev, 0) > 60:
+                light.read_at[dev] = time.time()
                 try:
                     light.read(m)
                 except Exception:
@@ -543,6 +545,7 @@ class LiveEngine:
         self.started_at = 0
         self.after = None
         self.lock = threading.RLock()
+        self.vs_new, self.vs_since = None, 0  # man ao vua doi, cho on dinh roi moi gan lai
         self.fitted = None  # (man ao, vi tri cua so da khop) de hien lai dung cho, khong lo thanh tieu de
         c = settings().get('liveCrop') or [0, 0]
         self.crop = (0, 0)
@@ -717,7 +720,7 @@ class LiveEngine:
         c = self.content_rect()
         if not c:
             return
-        vs = virtual_screen()
+        vs = self.vs or virtual_screen()
         x, y, w, h = c
         wr = wt.RECT()
         user32.GetWindowRect(self.hwnd, ctypes.byref(wr))
@@ -777,10 +780,18 @@ class LiveEngine:
             return
         if self.running():
             # Explorer khoi dong lai hoac doi man hinh -> gan lai
-            if not user32.IsWindow(self.parent) or user32.GetParent(self.hwnd) != self.parent \
-                    or virtual_screen() != self.vs:
+            vs = virtual_screen()
+            if vs != self.vs:
+                if vs != self.vs_new:
+                    self.vs_new, self.vs_since = vs, time.time()
+            else:
+                self.vs_new = None
+            moved = self.vs_new is not None and time.time() - self.vs_since >= 4
+            if not user32.IsWindow(self.parent) or user32.GetParent(self.hwnd) != self.parent or moved:
+                self.vs_new = None
                 self.attach(self.hwnd)
-            self.fit()
+            if self.vs_new is None:
+                self.fit()
             return
         h = find_window_by_title(LIVE_TITLE)
         if h:
@@ -1037,6 +1048,7 @@ class Light:
     def __init__(self):
         self.ddc = {}     # device -> True/False (man co cho chinh sang qua cap khong)
         self.cur = {}     # device -> do sang doc duoc
+        self.read_at = {}  # device -> lan cuoi hoi man qua cap
         self.lock = threading.Lock()
         self.last_gamma = {}
         self.owned = set()  # man ma app dang dat mau/gamma (de khong dung vao man phan mem khac quan ly)
@@ -1170,17 +1182,14 @@ class Light:
             self.gdi.DeleteDC(hdc)
 
     def refresh(self):
-        """Goi dinh ky. Doc lai do sang that cua man (phan mem khac co the vua doi).
+        """Goi dinh ky. KHONG hoi man qua cap DDC o day: hoi lien tuc lam mot so man chop tat/mat ket noi.
         Chi dat lai che do dem khi Windows tra mau ve mac dinh; neu phan mem khac dang chinh mau thi nhuong."""
         if not self.dxva:
             return
         c = self.conf()
+        if not self.owned:
+            return
         for m in detect_monitors():
-            if self.ddc.get(m['device']) is not False:
-                try:
-                    self.read(m)
-                except Exception:
-                    pass
             mc = c.get(m['id'])
             if mc and m['device'] in self.owned and self.is_identity(m):
                 self.apply(m, mc, ddc_too=False)
@@ -1208,10 +1217,10 @@ class Relayout:
         if not a.get('winsig') or not a.get('frames'):
             return
         sig = win_sig()
-        if sig != self.last:  # doi Windows on dinh 3 giay roi moi lam (dang keo man)
+        if sig != self.last:  # doi Windows on dinh 8 giay (man chop tat thi bo qua) roi moi lam (dang keo man)
             self.last, self.since = sig, time.time()
             return
-        if sig == a['winsig'] or sig == self.handled or time.time() - self.since < 3:
+        if sig == a['winsig'] or sig == self.handled or time.time() - self.since < 8:
             return
         self.handled = sig
         if time.time() - ui_seen < 8:
