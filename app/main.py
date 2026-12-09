@@ -366,6 +366,23 @@ def settings_set(**kw):
     jsave(SETTINGS, st)
 
 
+def light_state(mons):
+    c = settings().get('light', {})
+    out = {}
+    for m in mons:
+        mc = dict(c.get(m['id'], {}))
+        if 'bright' not in mc:
+            if m.get('device') not in light.cur:
+                try:
+                    light.read(m)
+                except Exception:
+                    pass
+            mc['bright'] = light.cur.get(m.get('device'), 100)
+        mc['ddc'] = light.ddc.get(m.get('device')) is not False
+        out[m['id']] = mc
+    return out
+
+
 def library():
     lib = jload(LIBJSON, None)
     if lib is None:  # lan dau: lay vai hinh nen co san cua Windows lam mau
@@ -502,7 +519,7 @@ def build_state(applied=False):
         return {'virtual': virtual_screen(), 'monitors': mons, 'groups': groups, 'library': lib,
                 'startup': startup_get(), 'liveRunning': live.running(), 'liveWanted': live.wanted,
                 'interval': cfg.get('interval', 5), 'linterval': cfg.get('linterval', 5), 'slideshowOn': slides.active(),
-                'align': cfg.get('align', {}), 'alignV': cfg.get('alignV'), 'offset': cfg.get('offset', 0),
+                'light': light_state(mons), 'align': cfg.get('align', {}), 'alignV': cfg.get('alignV'), 'offset': cfg.get('offset', 0),
                 'version': cfg.get('version', 0)}
 
 
@@ -1002,10 +1019,146 @@ class Converter:
 conv = Converter()
 
 
+# ---------- Do sang (DDC/CI qua cap) va che do dem (gamma rieng tung man) ----------
+class PHYSICAL_MONITOR(ctypes.Structure):
+    _fields_ = [('hPhysicalMonitor', wt.HANDLE), ('szPhysicalMonitorDescription', wt.WCHAR * 128)]
+
+
+class Light:
+    def __init__(self):
+        self.ddc = {}     # device -> True/False (man co cho chinh sang qua cap khong)
+        self.cur = {}     # device -> do sang doc duoc
+        self.lock = threading.Lock()
+        self.last_gamma = {}
+        try:
+            self.dxva = ctypes.WinDLL('dxva2')
+            self.gdi = ctypes.WinDLL('gdi32')
+            self.dxva.GetNumberOfPhysicalMonitorsFromHMONITOR.argtypes = [wt.HANDLE, ctypes.POINTER(wt.DWORD)]
+            self.dxva.GetPhysicalMonitorsFromHMONITOR.argtypes = [wt.HANDLE, wt.DWORD, ctypes.c_void_p]
+            self.dxva.GetMonitorBrightness.argtypes = [wt.HANDLE, ctypes.POINTER(wt.DWORD), ctypes.POINTER(wt.DWORD), ctypes.POINTER(wt.DWORD)]
+            self.dxva.SetMonitorBrightness.argtypes = [wt.HANDLE, wt.DWORD]
+            self.dxva.DestroyPhysicalMonitors.argtypes = [wt.DWORD, ctypes.c_void_p]
+            self.gdi.CreateDCW.restype = wt.HDC
+            self.gdi.CreateDCW.argtypes = [wt.LPCWSTR, wt.LPCWSTR, wt.LPCWSTR, ctypes.c_void_p]
+            self.gdi.SetDeviceGammaRamp.argtypes = [wt.HDC, ctypes.c_void_p]
+            self.gdi.DeleteDC.argtypes = [wt.HDC]
+            user32.MonitorFromPoint.restype = wt.HANDLE
+            user32.MonitorFromPoint.argtypes = [wt.POINT, wt.DWORD]
+        except Exception:
+            self.dxva = None
+            log('Khong nap duoc dxva2/gdi32:', traceback.format_exc())
+
+    def _physical(self, m):
+        hm = user32.MonitorFromPoint(wt.POINT(m['left'] + m['pw'] // 2, m['top'] + m['ph'] // 2), 2)
+        n = wt.DWORD()
+        if not self.dxva.GetNumberOfPhysicalMonitorsFromHMONITOR(hm, ctypes.byref(n)) or not n.value:
+            return None, 0
+        arr = (PHYSICAL_MONITOR * n.value)()
+        if not self.dxva.GetPhysicalMonitorsFromHMONITOR(hm, n.value, arr):
+            return None, 0
+        return arr, n.value
+
+    def read(self, m):
+        """Doc do sang hien tai qua DDC/CI. Tra ve % hoac None neu man khong ho tro."""
+        if not self.dxva:
+            return None
+        with self.lock:
+            arr, n = self._physical(m)
+            if not arr:
+                self.ddc[m['device']] = False
+                return None
+            try:
+                mn, cur, mx = wt.DWORD(), wt.DWORD(), wt.DWORD()
+                ok = self.dxva.GetMonitorBrightness(arr[0].hPhysicalMonitor, ctypes.byref(mn), ctypes.byref(cur), ctypes.byref(mx))
+                self.ddc[m['device']] = bool(ok)
+                if ok and mx.value > mn.value:
+                    v = round((cur.value - mn.value) * 100 / (mx.value - mn.value))
+                    self.cur[m['device']] = v
+                    return v
+                return None
+            finally:
+                self.dxva.DestroyPhysicalMonitors(n, arr)
+
+    def set_ddc(self, m, pct):
+        if not self.dxva:
+            return False
+        with self.lock:
+            arr, n = self._physical(m)
+            if not arr:
+                return False
+            try:
+                mn, cur, mx = wt.DWORD(), wt.DWORD(), wt.DWORD()
+                h = arr[0].hPhysicalMonitor
+                if not self.dxva.GetMonitorBrightness(h, ctypes.byref(mn), ctypes.byref(cur), ctypes.byref(mx)):
+                    return False
+                val = mn.value + round((mx.value - mn.value) * pct / 100)
+                ok = bool(self.dxva.SetMonitorBrightness(h, val))
+                if ok:
+                    self.cur[m['device']] = pct
+                return ok
+            finally:
+                self.dxva.DestroyPhysicalMonitors(n, arr)
+
+    def gamma(self, m, dim, warm):
+        """dim 0..1 (1 = binh thuong), warm 0..1 (0 = mau goc). Windows gioi han muc lech cua gamma."""
+        if not self.dxva:
+            return False
+        key = (round(dim, 3), round(warm, 3))
+        rgb = (1.0, 1.0 - 0.22 * warm, 1.0 - 0.55 * warm)
+        ramp = (wt.WORD * 768)()
+        for c in range(3):
+            k = dim * rgb[c]
+            for i in range(256):
+                ramp[c * 256 + i] = min(65535, int(i * 257 * k))
+        hdc = self.gdi.CreateDCW('DISPLAY', m['device'], None, None)
+        if not hdc:
+            return False
+        try:
+            ok = bool(self.gdi.SetDeviceGammaRamp(hdc, ramp))
+        finally:
+            self.gdi.DeleteDC(hdc)
+        if ok:
+            self.last_gamma[m['device']] = key
+        return ok
+
+    def conf(self):
+        return settings().get('light', {})
+
+    def apply(self, m, cfg, ddc_too=True):
+        """Ap do sang + che do dem cho 1 man theo cai dat da luu."""
+        bright = int(cfg.get('bright', 100))
+        night = bool(cfg.get('night'))
+        warm = cfg.get('warm', 40) / 100 if night else 0.0
+        dim = 1.0
+        if ddc_too and cfg.get('bright') is not None:
+            if not self.set_ddc(m, bright):
+                self.ddc[m['device']] = False
+        if self.ddc.get(m['device']) is False and cfg.get('bright') is not None:
+            dim = max(0.45, bright / 100)  # khong chinh duoc qua cap: lam toi bang phan mem
+        return self.gamma(m, dim, warm)
+
+    def refresh(self):
+        """Goi dinh ky: Windows/driver hay tra gamma ve mac dinh (ngu, doi man...), dat lai."""
+        c = self.conf()
+        if not c:
+            return
+        for m in detect_monitors():
+            mc = c.get(m['id'])
+            if not mc:
+                continue
+            if mc.get('night') or self.ddc.get(m['device']) is False:
+                self.apply(m, mc, ddc_too=False)
+
+
+light = Light()
+
+
 def watchdog():
     while True:
         time.sleep(2)
         try:
+            if int(time.time()) % 10 < 2:
+                light.refresh()
             live.watch()
             if not live.wanted:
                 slides.tick()
@@ -1141,6 +1294,22 @@ class H(BaseHTTPRequestHandler):
                         if it['id'] == data.get('id'):
                             it['ratio'] = float(data.get('ratio') or 0) or None
                     jsave(LIBJSON, lib)
+                    return self.json({'ok': True})
+                if p == '/api/light':
+                    c = settings().get('light', {})
+                    mons = detect_monitors()
+                    ids = [m['id'] for m in mons] if data.get('all') else [data.get('id')]
+                    for mid in ids:
+                        mc = c.setdefault(mid, {})
+                        for k in ('bright', 'night', 'warm'):
+                            if k in data:
+                                mc[k] = data[k]
+                    settings_set(light=c)
+                    res = {}
+                    for m in mons:
+                        if m['id'] in ids:
+                            want_ddc = 'bright' in data
+                            threading.Thread(target=light.apply, args=(m, c[m['id']], want_ddc), daemon=True).start()
                     return self.json({'ok': True})
                 if p == '/api/convert':
                     st = conv.status.get(data.get('id'))
@@ -1546,6 +1715,12 @@ def main():
     tray.start()
     threading.Thread(target=watchdog, daemon=True).start()
     cfg = jload(APPLIED, {})
+    def restore_light():
+        c = settings().get('light', {})
+        for m in detect_monitors():
+            if m['id'] in c:
+                light.apply(m, c[m['id']], ddc_too=False)
+    threading.Thread(target=restore_light, daemon=True).start()
     if cfg and not cfg.get('liveOff') and any_live(cfg):
         live.start()
     if not background:

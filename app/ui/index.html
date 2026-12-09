@@ -106,6 +106,30 @@ body.wide aside{display:none}
 .sl.ox{background:#ff3d1f;color:#0a0a0a}.sl.ox input{accent-color:#0a0a0a}
 .sl.oy{background:#2e6bff;color:#fff}.sl.oy input{accent-color:#fff}
 .sl.speed{background:#5bb8f5;color:#0a0a0a}.sl.speed input{accent-color:#0a0a0a}
+.col.light{background:#ffd400 !important;color:#0a0a0a}
+.col.light.night{background:#ff9f1c !important}
+.col.light .big{font-size:40px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.col.light input[type=range]{accent-color:#0a0a0a}
+.col.light .muted{color:#3d3d3d !important}
+.pills.lp button{background:rgba(0,0,0,.12);color:#0a0a0a;height:30px}
+.pills.lp button.on{background:#0a0a0a;color:#ffd400}
+.nightsw{display:flex;align-items:center;gap:12px;background:#0a0a0a;color:#f2f2f2;border-radius:20px;padding:8px 12px;cursor:pointer;line-height:1.25}
+.col.light .nightsw .muted{color:#a6a6a6 !important;font-size:12px}
+.nightsw input{display:none}
+.nightsw .sw{width:46px;height:28px;border-radius:14px;background:#3a3a3a;position:relative;flex:none}
+.nightsw .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#a6a6a6;transition:left .15s}
+.nightsw input:checked+.sw{background:#ff9f1c}
+.nightsw input:checked+.sw::after{left:21px;background:#0a0a0a}
+.sl.warm{background:rgba(0,0,0,.12)}
+.lrow{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:18px;background:rgba(0,0,0,.08)}
+.lrow.sel{background:rgba(0,0,0,.18)}
+.lrow .ln{width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:#0a0a0a;flex:none;box-shadow:0 0 0 2px #0a0a0a}
+.lrow input{flex:1;min-width:0}
+.lrow b{width:44px;text-align:right;font-size:16px;font-weight:600}
+.lrow .moon{width:32px;height:32px;padding:0;border-radius:16px;background:rgba(0,0,0,.15);color:#0a0a0a;display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .moon.on{background:#0a0a0a;color:#ff9f1c}
+.lrow .soft{font-style:normal;font-size:10px;font-weight:600;background:#0a0a0a;color:#ffd400;border-radius:8px;padding:2px 5px}
+#panel .col:nth-child(1) .join{background:#cfcfcf}
 .pills.spd button{height:28px;font-size:12px;padding:0 4px;background:#1a1a1a}
 .pills.spd button.on{background:#5bb8f5;color:#0a0a0a}
 #reset{background:#d9d9d9;color:#0a0a0a;align-self:stretch !important}
@@ -230,7 +254,7 @@ function adjOf(item, m, create) {
 function load() {
   return api('/api/state').then(function (st) {
     S.monitors = st.monitors; S.groups = st.groups; S.library = st.library; S.virtual = st.virtual;
-    S.interval = st.interval || 5; S.linterval = st.linterval || 5; S.align = st.align || {};
+    S.interval = st.interval || 5; S.linterval = st.linterval || 5; S.align = st.align || {}; S.light = st.light || {};
     if (!st.alignV) {
       // Ban cu tu chep can chinh cua man vao moi hinh -> xoa cac muc chep do de hinh vua khung lai
       Object.keys(S.align).forEach(function (id) {
@@ -433,13 +457,11 @@ function renderPanel() {
   $('panel').innerHTML =
     '<div class="col"><h2>Màn hình ' + m.num + (m.primary ? ' (chính)' : '') + '</h2>' +
     '<div class="muted">' + esc(m.name) + ' · ' + m.pw + '×' + m.ph + '</div>' +
-    '<div class="muted">Cỡ màn</div>' +
-    '<div class="pills" style="align-items:center"><input type="number" id="inch" min="10" max="110" step="0.5" value="' + m.inch + '" title="Sửa nếu Windows báo sai" style="flex:none"><span class="muted">inch · ' + (m.detInch ? 'tự nhận từ Windows' + (Math.abs(m.inch - m.detInch) > 0.01 ? ' (' + m.detInch + '″, đã sửa tay)' : '') : 'Windows không báo, nhập tay') + '</span></div>' +
-    '<div class="muted">Hướng màn (xoay thật trên Windows)</div>' +
+    '<div class="pills" style="align-items:center"><input type="number" id="inch" min="10" max="110" step="0.5" value="' + m.inch + '" title="Sửa nếu Windows báo sai" style="flex:none"><span class="muted">inch · ' + (m.detInch ? 'tự nhận' + (Math.abs(m.inch - m.detInch) > 0.01 ? ' (Windows báo ' + m.detInch + '″)' : '') : 'nhập tay') + ' · khoảng ' + Math.round(d.w * 2.54) + '×' + Math.round(d.h * 2.54) + ' cm</span></div>' +
     '<div class="seg seg4">' + ORIENTS.map(function (n, i) { return '<button data-rot="' + i + '" class="' + (curOrient(m) === i ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
-    '<div class="muted">Kích thước thật khoảng ' + Math.round(d.w * 2.54) + ' × ' + Math.round(d.h * 2.54) + ' cm</div></div>' +
-    '<div class="col"><h2>Hình nền</h2>' + joins +
+    '<div class="muted" style="margin-top:4px">Hình nền</div>' + joins +
     '<div class="cur"><div class="th">' + mediaHtml(it, '', '') + '</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it ? it.name : 'Chưa chọn ảnh') + '</div><div class="muted">' + curKind + '</div></div></div></div>' +
+    lightCard(m) +
     '<div class="col"><h2>Căn chỉnh hình này</h2>' +
     '<div class="seg">' + fits + '</div>' +
     slider('zoom', 'Phóng to', 50, 300, a.zoom, '%') + slider('ox', 'Dịch ngang', -100, 100, a.ox, '') + slider('oy', 'Dịch dọc', -100, 100, a.oy, '') +
@@ -448,10 +470,61 @@ function renderPanel() {
     '<div class="muted">Mỗi hình nhớ căn chỉnh riêng cho từng màn. Khi trình chiếu, hình nào cũng hiện đúng như đã chỉnh.</div>' +
     '<button id="reset">Đặt lại hình này</button></div>';
 }
+// Do sang + che do dem theo tung man
+function lightOf(m) {
+  S.light = S.light || {};
+  var L = S.light[m.id] = S.light[m.id] || {};
+  if (L.bright == null) L.bright = 100;
+  if (L.warm == null) L.warm = 40;
+  if (L.ddc == null) L.ddc = true;
+  return L;
+}
+var lightT = null, lightQ = {};
+// Gui len may (gom lai 150ms de khong spam cap man hinh khi keo)
+function sendLight(m, patch) {
+  var all = !!patch._all; delete patch._all;
+  Object.keys(patch).forEach(function (k) {
+    (all ? S.monitors : [m]).forEach(function (o) { lightOf(o)[k] = patch[k]; });
+    lightQ[k] = patch[k];
+  });
+  lightQ.id = m.id; lightQ.all = all;
+  clearTimeout(lightT);
+  lightT = setTimeout(function () { var q = lightQ; lightQ = {}; api('/api/light', q); }, 150);
+}
+function lightCard(m) {
+  // Moi man mot hang: so man + thanh do sang + nut che do dem; man dang chon duoc lam noi
+  var anyNight = false, rows = S.monitors.map(function (o) {
+    var L = lightOf(o); if (L.night) anyNight = true;
+    return '<div class="lrow' + (o.id === m.id ? ' sel' : '') + '">' +
+      '<span class="ln" style="background:' + gcolor(o.g) + '">' + o.num + '</span>' +
+      '<input type="range" data-l="bright" data-mid="' + esc(o.id) + '" min="0" max="100" value="' + L.bright + '" aria-label="Độ sáng màn ' + o.num + '">' +
+      '<b id="v_bright_' + esc(o.id) + '">' + L.bright + '%</b>' +
+      '<button class="moon' + (L.night ? ' on' : '') + '" data-night="' + esc(o.id) + '" title="Chế độ đêm màn ' + o.num + '" aria-label="Chế độ đêm màn ' + o.num + '">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>' +
+      (L.ddc ? '' : '<i class="soft" title="Màn này không cho chỉnh sáng qua cáp, app làm tối bằng phần mềm">PM</i>') +
+      '</div>';
+  }).join('');
+  var Lm = lightOf(m).night ? lightOf(m) : (S.monitors.map(lightOf).filter(function (x) { return x.night; })[0] || lightOf(m));
+  return '<div class="col light' + (anyNight ? ' night' : '') + '">' +
+    '<div class="row" style="align-items:center"><h2>Độ sáng</h2><div class="pills lp" style="flex:none">' +
+    [25, 50, 75, 100].map(function (v) { return '<button data-lball="' + v + '">' + v + '%</button>'; }).join('') + '</div></div>' +
+    '<div class="muted" style="margin-top:-4px">Nút % chỉnh tất cả màn · 🌙 bật chế độ đêm từng màn</div>' +
+    rows +
+    (anyNight ? '<label class="sl warm"><span>Độ ấm chế độ đêm<b id="v_warm">' + Lm.warm + '%</b></span><input type="range" data-l="warm" min="0" max="100" value="' + Lm.warm + '"></label>' : '') +
+    '</div>';
+}
 function slider(k, label, min, max, v, unit) {
   return '<label class="sl ' + k + '"><span>' + label + '<b id="v_' + k + '">' + v + unit + '</b></span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" value="' + v + '"></label>';
 }
 $('panel').addEventListener('input', function (e) {
+  var l = e.target.dataset.l;
+  if (l === 'bright' || l === 'warm') {
+    var lm = l === 'bright' ? mon(e.target.dataset.mid) : mon(S.sel), pt = {}; pt[l] = +e.target.value;
+    if (l === 'warm') pt._all = true; // do am dung chung cho cac man dang bat che do dem
+    sendLight(lm, pt);
+    var vb = $(l === 'bright' ? 'v_bright_' + lm.id : 'v_warm'); if (vb) vb.textContent = pt[l] + '%';
+    return;
+  }
   var k = e.target.dataset.k; if (!k) return;
   var m = mon(S.sel), it = curItem(m); if (!it) return;
   if (k === 'speed') { setSpd(it, +e.target.value / 100); return; }
@@ -482,6 +555,10 @@ $('panel').addEventListener('change', function (e) {
   var m = mon(S.sel), t = e.target;
   if (t.id === 'inch') {
     var v = +t.value; if (v >= 10 && v <= 110) { m.inch = v; fitScale(); save(); renderAll(); }
+  } else if (t.dataset.l === 'night') {
+    sendLight(m, { night: t.checked }); renderPanel();
+  } else if (t.id === 'allMons') {
+    S.lightAll = t.checked;
   } else if (t.id === 'slideOn') {
     setSlide(m, t.checked);
   } else if (t.dataset.join) {
@@ -504,6 +581,8 @@ $('panel').addEventListener('click', function (e) {
     if (it) { S.align[it.id] = S.align[it.id] || {}; S.align[it.id].fit = b.dataset.fit; }
     save(); renderAll();
   }
+  else if (b.dataset.lball) { sendLight(m, { bright: +b.dataset.lball, _all: true }); renderPanel(); }
+  else if (b.dataset.night) { var nm = mon(b.dataset.night); sendLight(nm, { night: !lightOf(nm).night }); renderPanel(); }
   else if (b.dataset.spd) { if (it) setSpd(it, +b.dataset.spd); }
   else if (b.id === 'reset') {
     if (it && S.align[it.id]) { delete S.align[it.id].fit; if (S.align[it.id].mons) delete S.align[it.id].mons[m.id]; }
