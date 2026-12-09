@@ -42,7 +42,12 @@ function build() {
       var isVid = p.item.kind === 'live' && !/\.(gif|webp)$/i.test(p.item.file);
       var media = document.createElement(isVid ? 'video' : 'img');
       media.style.cssText = 'left:' + p.px.x + 'px;top:' + p.px.y + 'px;width:' + p.px.w + 'px;height:' + p.px.h + 'px';
-      if (isVid) { startVideo(media); media.dataset.g = m.g; }
+      if (isVid) {
+        startVideo(media); media.dataset.g = m.g;
+        var al = (st.align || {})[p.item.id];
+        media._rate = (al && al.speed) || 1;
+        media.defaultPlaybackRate = media.playbackRate = media._rate;
+      }
       media.src = p.item.url;
       box.appendChild(media);
       if (isVid) media.play().catch(function () {});
@@ -73,6 +78,7 @@ function tick() {
 setInterval(function () {
   var lead = {};
   document.querySelectorAll('video').forEach(function (v) {
+    if (v._rate && v.playbackRate !== v._rate) v.playbackRate = v._rate;
     if (v.paused || v.ended) { if (v.ended) v.currentTime = 0; v.play().catch(function () {}); }
     if (v.currentTime === v._last && v.readyState < 3) {
       if (++v._stuck >= 3) { v._stuck = 0; var t = v.src; v.src = ''; v.src = t; v.play().catch(function () {}); }

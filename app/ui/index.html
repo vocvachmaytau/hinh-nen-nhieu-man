@@ -105,6 +105,9 @@ body.wide aside{display:none}
 .sl.zoom{background:#1a1a1a}
 .sl.ox{background:#ff3d1f;color:#0a0a0a}.sl.ox input{accent-color:#0a0a0a}
 .sl.oy{background:#2e6bff;color:#fff}.sl.oy input{accent-color:#fff}
+.sl.speed{background:#5bb8f5;color:#0a0a0a}.sl.speed input{accent-color:#0a0a0a}
+.pills.spd button{height:28px;font-size:12px;padding:0 4px;background:#1a1a1a}
+.pills.spd button.on{background:#5bb8f5;color:#0a0a0a}
 #reset{background:#d9d9d9;color:#0a0a0a;align-self:stretch !important}
 /* thu vien */
 aside{width:372px;flex:none;background:#0a0a0a;border-radius:30px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -440,6 +443,8 @@ function renderPanel() {
     '<div class="col"><h2>Căn chỉnh hình này</h2>' +
     '<div class="seg">' + fits + '</div>' +
     slider('zoom', 'Phóng to', 50, 300, a.zoom, '%') + slider('ox', 'Dịch ngang', -100, 100, a.ox, '') + slider('oy', 'Dịch dọc', -100, 100, a.oy, '') +
+    (isVideo(it) ? '<label class="sl speed"><span>Tốc độ video (mọi màn)<b id="v_speed">' + spd(it) + '×</b></span><input type="range" data-k="speed" min="25" max="200" step="5" value="' + Math.round(spd(it) * 100) + '"></label>' +
+      '<div class="pills spd">' + [0.5, 0.75, 1, 1.25, 1.5, 2].map(function (v) { return '<button data-spd="' + v + '" class="' + (spd(it) === v ? 'on' : '') + '">' + v + '×</button>'; }).join('') + '</div>' : '') +
     '<div class="muted">Mỗi hình nhớ căn chỉnh riêng cho từng màn. Khi trình chiếu, hình nào cũng hiện đúng như đã chỉnh.</div>' +
     '<button id="reset">Đặt lại hình này</button></div>';
 }
@@ -449,10 +454,22 @@ function slider(k, label, min, max, v, unit) {
 $('panel').addEventListener('input', function (e) {
   var k = e.target.dataset.k; if (!k) return;
   var m = mon(S.sel), it = curItem(m); if (!it) return;
+  if (k === 'speed') { setSpd(it, +e.target.value / 100); return; }
   adjOf(it, m, true)[k] = +e.target.value;
   $('v_' + k).textContent = e.target.value + (k === 'zoom' ? '%' : '');
   renderStage(); save();
 });
+// Toc do video: luu theo tung video, ap cho moi man
+function spd(it) { var a = it && S.align[it.id]; return (a && a.speed) || 1; }
+function setSpd(it, v) {
+  v = Math.round(v * 100) / 100;
+  S.align[it.id] = S.align[it.id] || {};
+  if (v === 1) delete S.align[it.id].speed; else S.align[it.id].speed = v;
+  var b = $('v_speed'); if (b) b.textContent = v + '×';
+  document.querySelectorAll('[data-spd]').forEach(function (x) { x.className = +x.dataset.spd === v ? 'on' : ''; });
+  var r = document.querySelector('input[data-k="speed"]'); if (r) r.value = Math.round(v * 100);
+  save();
+}
 function setSlide(m, on) {
   var set = grp(m);
   set.slide = on;
@@ -487,6 +504,7 @@ $('panel').addEventListener('click', function (e) {
     if (it) { S.align[it.id] = S.align[it.id] || {}; S.align[it.id].fit = b.dataset.fit; }
     save(); renderAll();
   }
+  else if (b.dataset.spd) { if (it) setSpd(it, +b.dataset.spd); }
   else if (b.id === 'reset') {
     if (it && S.align[it.id]) { delete S.align[it.id].fit; if (S.align[it.id].mons) delete S.align[it.id].mons[m.id]; }
     m.zoom = 100; m.ox = 0; m.oy = 0; save(); renderAll();
