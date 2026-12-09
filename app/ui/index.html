@@ -64,6 +64,16 @@ main{flex:1;display:flex;gap:14px;min-height:0}
 .stagecard>.row{padding:2px 6px}
 #wide{background:#2e6bff;color:#fff}
 body.wide aside{display:none}
+/* Che do Phong to: an thanh tren, thu nho cac o duoi */
+body.wide header{display:none}
+body.wide #panel{height:178px}
+body.wide #panel .col{padding:8px 12px;gap:4px;border-radius:18px}
+body.wide #panel .col:nth-child(1) h2{font-size:17px !important}
+body.wide #panel .col h2{font-size:14px}
+body.wide .sl{padding:3px 10px}
+body.wide .sl b{font-size:14px}
+#applyMini{display:none;background:#ffd400;color:#0a0a0a;font-weight:600}
+body.wide #applyMini{display:block}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 #stage{position:relative;flex:1;min-height:280px;background:#161616;border-radius:22px;overflow:hidden}
 .mon{position:absolute;background:#000;overflow:hidden;cursor:grab;touch-action:none;border-radius:12px}
@@ -162,8 +172,9 @@ aside>.row h2{white-space:nowrap;font-size:16px}
 .tabs{display:flex;gap:4px;background:#1a1a1a;padding:4px;border-radius:21px}
 .tabs button{flex:1;background:transparent;color:#a6a6a6;padding:0 4px;white-space:nowrap;font-size:13px}
 .tabs button.on{background:#5bb8f5;color:#0a0a0a}
-#lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;min-height:0;align-content:start}
-.tile{position:relative;background:#1a1a1a;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 0 transparent}
+#lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:8px;overflow-y:auto;min-height:0;align-content:start}
+/* Khung the co dinh (khong bi ep nho khi thu vien nhieu hinh) */
+.tile{min-height:132px;flex:none;position:relative;background:#1a1a1a;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 0 transparent}
 .tile.act{box-shadow:0 0 0 3px #ffd400 inset}
 .tile.act .th{margin:3px 3px 0;border-radius:17px 17px 0 0}
 .tile .th{height:96px;background:#000;overflow:hidden}
@@ -208,7 +219,7 @@ aside>.row h2{white-space:nowrap;font-size:16px}
 <main>
   <section class="left">
     <div class="card stagecard">
-      <div class="row" style="align-items:center"><h2>Bố cục màn hình</h2><span class="muted" style="flex:1">Kéo màn cho giống bàn thật · cùng màu viền là ghép chung hình</span><button id="wide">Phóng to</button></div>
+      <div class="row" style="align-items:center"><h2>Bố cục màn hình</h2><span class="muted" style="flex:1">Kéo màn cho giống bàn thật · cùng màu viền là ghép chung hình</span><button id="applyMini">Áp dụng hình nền</button><button id="wide">Phóng to</button></div>
       <div id="stage"></div>
       <div id="legend"></div>
     </div>
@@ -744,6 +755,7 @@ $('folder').onchange = function () {
   if (!files.length) { toast('Thư mục không có ảnh'); return; }
   uploadFiles(files, 'static', afterUpload);
 };
+$('applyMini').onclick = function () { $('apply').click(); };
 $('wide').onclick = function () {
   document.body.classList.toggle('wide');
   this.textContent = document.body.classList.contains('wide') ? 'Thu nhỏ' : 'Phóng to';
