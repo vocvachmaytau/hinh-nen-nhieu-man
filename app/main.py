@@ -371,13 +371,13 @@ def light_state(mons):
     out = {}
     for m in mons:
         mc = dict(c.get(m['id'], {}))
-        if 'bright' not in mc:
+        if light.ddc.get(m.get('device')) is not False or 'bright' not in mc:
             if m.get('device') not in light.cur:
                 try:
                     light.read(m)
                 except Exception:
                     pass
-            mc['bright'] = light.cur.get(m.get('device'), 100)
+            mc['bright'] = light.cur.get(m.get('device'), mc.get('bright', 100))
         mc['ddc'] = light.ddc.get(m.get('device')) is not False
         out[m['id']] = mc
     return out
@@ -1030,6 +1030,7 @@ class Light:
         self.cur = {}     # device -> do sang doc duoc
         self.lock = threading.Lock()
         self.last_gamma = {}
+        self.owned = set()  # man ma app dang dat mau/gamma (de khong dung vao man phan mem khac quan ly)
         try:
             self.dxva = ctypes.WinDLL('dxva2')
             self.gdi = ctypes.WinDLL('gdi32')
@@ -1041,6 +1042,7 @@ class Light:
             self.gdi.CreateDCW.restype = wt.HDC
             self.gdi.CreateDCW.argtypes = [wt.LPCWSTR, wt.LPCWSTR, wt.LPCWSTR, ctypes.c_void_p]
             self.gdi.SetDeviceGammaRamp.argtypes = [wt.HDC, ctypes.c_void_p]
+            self.gdi.GetDeviceGammaRamp.argtypes = [wt.HDC, ctypes.c_void_p]
             self.gdi.DeleteDC.argtypes = [wt.HDC]
             user32.MonitorFromPoint.restype = wt.HANDLE
             user32.MonitorFromPoint.argtypes = [wt.POINT, wt.DWORD]
@@ -1135,18 +1137,43 @@ class Light:
                 self.ddc[m['device']] = False
         if self.ddc.get(m['device']) is False and cfg.get('bright') is not None:
             dim = max(0.45, bright / 100)  # khong chinh duoc qua cap: lam toi bang phan mem
+        dev = m['device']
+        if dim >= 0.999 and warm <= 0.001:
+            # Khong bat gi: chi tra mau ve goc neu chinh app da doi truoc do, con lai de yen cho phan mem khac
+            if dev in self.owned:
+                self.owned.discard(dev)
+                return self.gamma(m, 1.0, 0.0)
+            return True
+        self.owned.add(dev)
         return self.gamma(m, dim, warm)
 
+    def is_identity(self, m):
+        """Gamma cua man dang o mac dinh (chua phan mem nao doi)?"""
+        hdc = self.gdi.CreateDCW('DISPLAY', m['device'], None, None)
+        if not hdc:
+            return False
+        try:
+            ramp = (wt.WORD * 768)()
+            if not self.gdi.GetDeviceGammaRamp(hdc, ramp):
+                return False
+            return all(abs(ramp[c * 256 + i] - i * 257) <= 256 for c in range(3) for i in (64, 128, 255))
+        finally:
+            self.gdi.DeleteDC(hdc)
+
     def refresh(self):
-        """Goi dinh ky: Windows/driver hay tra gamma ve mac dinh (ngu, doi man...), dat lai."""
-        c = self.conf()
-        if not c:
+        """Goi dinh ky. Doc lai do sang that cua man (phan mem khac co the vua doi).
+        Chi dat lai che do dem khi Windows tra mau ve mac dinh; neu phan mem khac dang chinh mau thi nhuong."""
+        if not self.dxva:
             return
+        c = self.conf()
         for m in detect_monitors():
+            if self.ddc.get(m['device']) is not False:
+                try:
+                    self.read(m)
+                except Exception:
+                    pass
             mc = c.get(m['id'])
-            if not mc:
-                continue
-            if mc.get('night') or self.ddc.get(m['device']) is False:
+            if mc and m['device'] in self.owned and self.is_identity(m):
                 self.apply(m, mc, ddc_too=False)
 
 
